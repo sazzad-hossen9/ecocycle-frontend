@@ -36,32 +36,34 @@
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-}
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
 
-html,
-body {
-  min-height: 100%;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  line-height: 1.6;
-}
+  html,
+  body {
+    min-height: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.6;
+  }
 
-h1,
-h2,
-h3,
-h4 {
-  color: var(--foreground);
-  letter-spacing: -0.025em;
-}
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--foreground);
+    letter-spacing: -0.025em;
+  }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
