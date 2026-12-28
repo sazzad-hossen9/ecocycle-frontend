@@ -172,7 +172,7 @@ export function ProfilePopover({
               prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }
             }
             transition={{ duration: prefersReduced ? 0 : 0.16, ease: "easeOut" }}
-            className="absolute right-0 z-50 mt-2.5 w-72 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_18px_48px_-14px_rgba(8,13,11,0.32)]"
+            className="absolute right-0 z-50 mt-2.5 w-80 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_18px_48px_-14px_rgba(8,13,11,0.32)]"
           >
             <div className="flex items-center gap-3 rounded-xl bg-[var(--background)] p-3">
               <UserAvatar name={user.name} image={user.image} size="md" />

@@ -212,7 +212,7 @@ export default function CustomerOverviewPage() {
                       <tbody className="divide-y divide-[var(--border)]">
                         {overview.recentRequests.map((req) => (
                           <tr key={req.id} className="hover:bg-[var(--muted)]/25">
-                            <td className="px-5 py-3.5 font-medium">
+                            <td className="whitespace-nowrap px-5 py-3.5 font-medium tabular-nums">
                               <Link
                                 href={`/dashboard/requests/${req.id}`}
                                 className="text-[var(--primary)] hover:underline"
