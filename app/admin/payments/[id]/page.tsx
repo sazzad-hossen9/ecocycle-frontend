@@ -103,7 +103,7 @@ export default function AdminPaymentDetailPage() {
       </div>
 
       {payment.gatewayMode === "SANDBOX" && (
-        <Card className="border-[#f59e0b]/40 bg-[#fef3c7]/45 p-4 text-sm text-[#92400e]">
+        <Card className="border-[var(--secondary)]/40 bg-[var(--secondary-soft)] p-4 text-sm text-[var(--secondary-ink)]">
           <p className="font-semibold">Sandbox test transaction</p>
           <p className="mt-0.5 text-xs">
             This payment was executed in SANDBOX mode and is excluded from
@@ -169,7 +169,7 @@ export default function AdminPaymentDetailPage() {
                 <dt className="text-[var(--muted-foreground)]">
                   Superseded By
                 </dt>
-                <dd className="mt-0.5 break-all font-mono text-[#92400e]">
+                <dd className="mt-0.5 break-all font-mono text-[var(--secondary-ink)]">
                   {payment.supersededByTranId}
                 </dd>
               </div>

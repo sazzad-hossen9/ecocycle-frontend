@@ -509,7 +509,7 @@ export default function OperatorRequestDetailPage() {
           </div>
 
           {!preview.hasError && preview.totalGrams === 0 && (
-            <div className="rounded-lg border border-[#d97706]/30 bg-[#fef3c7] px-3 py-2 text-xs text-[#92400e]">
+            <div className="rounded-lg border border-[var(--secondary)]/35 bg-[var(--secondary-soft)] px-3 py-2 text-xs text-[var(--secondary-ink)]">
               Total actual weight is <strong>0 kg</strong>. Submitting will
               cancel this request automatically (no waste collected, no payment
               due).

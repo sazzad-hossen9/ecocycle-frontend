@@ -105,13 +105,13 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-2xl",
+        "flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl dark:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.8)]",
         className
       )}
     >
-      <div className="flex items-center justify-between gap-3 bg-[#0e3f2d] px-4 py-3.5 text-white">
+      <div className="flex items-center justify-between gap-3 bg-[var(--sidebar-bg)] px-4 py-3.5 text-white">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#22c55e]/20 text-[#4ade80]">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
@@ -150,7 +150,7 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
                   type="button"
                   disabled={configured === false}
                   onClick={() => void sendMessage(prompt)}
-                  className="rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-left text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--muted)]/40 disabled:opacity-50"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--muted)]/40 disabled:opacity-50"
                 >
                   {prompt}
                 </button>
@@ -170,8 +170,8 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
                 className={cn(
                   "max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed",
                   msg.role === "user"
-                    ? "bg-[var(--primary)] text-white"
-                    : "border border-[var(--border)] bg-white text-[var(--foreground)]"
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                    : "border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)]"
                 )}
               >
                 {msg.role === "model" ? (
@@ -190,7 +190,7 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-xs text-[var(--muted-foreground)]">
+            <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--muted-foreground)]">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" aria-hidden="true" />
               Thinking...
             </div>
@@ -215,7 +215,7 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
         )}
 
         {configured === false && (
-          <p className="rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-xs text-[var(--muted-foreground)]">
+          <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
             AI Assistant is currently unavailable until Gemini backend
             credentials are configured.
           </p>
@@ -229,7 +229,7 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
           e.preventDefault();
           void sendMessage(input);
         }}
-        className="flex items-center gap-2 border-t border-[var(--border)] bg-white p-3"
+        className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)] p-3"
       >
         <input
           type="text"
@@ -239,7 +239,7 @@ export function ChatPanel({ className, onClose }: ChatPanelProps) {
           disabled={loading || configured === false}
           placeholder="Ask a recycling question..."
           aria-label="Message EcoCycle Assistant"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--border-strong)] bg-white px-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60"
         />
         <Button
           type="submit"

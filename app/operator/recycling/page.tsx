@@ -525,7 +525,7 @@ export default function OperatorRecyclingPage() {
                 ))}
               </select>
               {savedCenterMissing && (
-                <p className="text-[11px] text-[#92400e]">
+                <p className="text-[11px] text-[var(--secondary-ink)]">
                   Saved center &ldquo;{target.savedCenterName ?? "previous center"}&rdquo; is currently inactive or does not accept this category. Select an active center or None / sorted internally when saving changes.
                 </p>
               )}

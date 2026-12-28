@@ -54,7 +54,7 @@ export function Footer() {
   );
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--foreground)] text-[#d9ebe1]">
+    <footer className="border-t border-white/10 bg-[var(--footer-bg)] text-[#d9ebe1]">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div className="space-y-4">
           <Link

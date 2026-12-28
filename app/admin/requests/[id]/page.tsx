@@ -773,7 +773,7 @@ export default function AdminRequestDetailPage() {
           className="space-y-4"
         >
           {request.requestStatus === "SCHEDULED" && (
-            <div className="rounded-lg border border-[#d97706]/30 bg-[#fef3c7] px-3 py-2 text-xs text-[#92400e]">
+            <div className="rounded-lg border border-[var(--secondary)]/35 bg-[var(--secondary-soft)] px-3 py-2 text-xs text-[var(--secondary-ink)]">
               Reassigning a <strong>SCHEDULED</strong> request atomically resets
               status to <strong>APPROVED</strong> and clears the confirmed
               pickup schedule. The new Operator will need to confirm a new slot.

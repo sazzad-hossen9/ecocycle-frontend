@@ -20,8 +20,11 @@ import {
   CategoryDetailModal,
   usePickupHref,
 } from "@/components/site/category-detail-modal";
+import { CountUp } from "@/components/site/count-up";
 import { HeroMedia } from "@/components/site/hero-illustration";
 import { HowItWorksScroll } from "@/components/site/how-it-works-scroll";
+import { IntroPreloader } from "@/components/site/intro-preloader";
+import { PublicReviews } from "@/components/site/public-reviews";
 import { Button } from "@/components/ui/button";
 import {
   publicCatalogApi,
@@ -37,24 +40,28 @@ const WHY_CHOOSE_ITEMS = [
     description:
       "Estimated weights help plan your van. Final fees are computed strictly on the backend from verified actual kg and saved unit prices.",
     icon: Scale,
+    tint: "bg-[var(--muted)] text-[var(--primary)]",
   },
   {
     title: "Scheduled Dhaka pickups",
     description:
       "Admins approve every request and assign an active Operator to confirm a reliable date and time slot in your neighborhood.",
     icon: Truck,
+    tint: "bg-[var(--secondary-soft)] text-[var(--secondary-ink)]",
   },
   {
     title: "Server-verified payments",
     description:
       "Online checkouts run through SSLCommerz and move to Paid only after backend transaction validation confirms the exact amount.",
     icon: ShieldCheck,
+    tint: "bg-[var(--accent-soft)] text-[var(--accent-ink)]",
   },
   {
     title: "Transparent sorting logs",
     description:
       "Operators reconcile recyclable and non-recyclable quantities per category against real processing centers after every pickup.",
     icon: Sparkles,
+    tint: "bg-[var(--muted)] text-[var(--primary)]",
   },
 ];
 
@@ -186,11 +193,12 @@ export function HomeClient() {
 
     const ctx = gsap.context(() => {
       gsap.from("[data-hero-anim]", {
-        y: 24,
+        y: 26,
         autoAlpha: 0,
         duration: 0.72,
-        ease: "power2.out",
-        stagger: 0.09,
+        ease: "power3.out",
+        stagger: 0.08,
+        delay: 0.08,
       });
     }, hero);
 
@@ -200,171 +208,250 @@ export function HomeClient() {
   const activePrep =
     PREP_GUIDES.find((g) => g.id === activePrepId) ?? PREP_GUIDES[0];
 
+  const areaCount = areas.length > 0 ? areas.length : 5;
+  const categoryCount = categories.length > 0 ? categories.length : 10;
+
   return (
     <main className="overflow-x-clip">
-      {/* Section 1: Hero */}
+      <IntroPreloader />
+
+      {/* Section 1: Dual-Font & Dual-Color Editorial Hero */}
       <section
         ref={heroRef}
-        className="relative overflow-hidden border-b border-[var(--border)] bg-white"
+        className="hero-glow relative overflow-hidden border-b border-[var(--border)] bg-[var(--surface)]"
       >
         <AmbientLeaves />
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:pb-28 lg:pt-24">
-          <div className="space-y-7 lg:col-span-6">
-            <h1
-              data-hero-anim
-              className="text-[2.6rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--foreground)] sm:text-[3.4rem] lg:text-[4.15rem]"
-            >
-              Scheduled waste pickup built for clean recycling.
-            </h1>
-            <p
-              data-hero-anim
-              className="max-w-xl text-lg leading-relaxed text-[var(--muted-foreground)] sm:text-[1.15rem]"
-            >
-              Book doorstep collection across Dhaka in minutes, pay strictly for
-              verified actual weight, and follow every material through sorting
-              and recovery.
-            </p>
-            <div data-hero-anim className="flex flex-wrap gap-3.5 pt-1">
-              <Link href={pickupHref}>
-                <Button size="lg">
-                  Request Waste Pickup
-                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                </Button>
-              </Link>
-              <Link href="/services">
-                <Button variant="outline" size="lg">
-                  Explore Services
-                </Button>
-              </Link>
+        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-6 lg:pb-20 lg:pt-20">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="space-y-6 lg:col-span-6">
+              <div
+                data-hero-anim
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-soft)] px-3.5 py-1.5 text-xs font-bold text-[var(--primary)]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[var(--secondary)]" />
+                Dhaka Doorstep Recycling &middot; Verified Digital Weighing
+              </div>
+
+              <h1
+                data-hero-anim
+                className="text-[2.65rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--foreground)] sm:text-[3.5rem] lg:text-[4.25rem]"
+              >
+                Scheduled waste pickup{" "}
+                <span className="font-serif-display block font-normal italic tracking-[-0.01em] text-[var(--primary)] sm:inline">
+                  for cleaner cities.
+                </span>
+              </h1>
+
+              <p
+                data-hero-anim
+                className="max-w-xl text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg"
+              >
+                Book reliable doorstep collection across Dhaka in minutes, pay
+                strictly for verified actual kilograms, and follow every
+                material through sorting and recovery.
+              </p>
+
+              <div data-hero-anim className="flex flex-wrap gap-3.5 pt-2">
+                <Link href={pickupHref}>
+                  <Button variant="secondary" size="lg">
+                    Schedule a Pickup
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  </Button>
+                </Link>
+                <Link href="/services">
+                  <Button variant="outline" size="lg">
+                    Explore Waste Rates
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div data-hero-anim className="lg:col-span-6 lg:pb-6">
+              <HeroMedia />
             </div>
           </div>
 
-          <div data-hero-anim className="lg:col-span-6 lg:pb-6">
-            <HeroMedia />
+          {/* Trust & Live Coverage Strip */}
+          <div
+            data-hero-anim
+            className="mt-14 grid grid-cols-2 gap-4 rounded-2xl border border-[var(--border)] bg-[var(--background)]/85 p-5 backdrop-blur-sm sm:grid-cols-4 sm:gap-6 sm:p-6"
+          >
+            <div className="space-y-0.5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)] sm:text-3xl">
+                <CountUp target={areaCount} />
+              </p>
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                Active Dhaka zones
+              </p>
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--accent)] sm:text-3xl">
+                <CountUp target={categoryCount} />
+              </p>
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                Waste categories
+              </p>
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--secondary)] sm:text-3xl">
+                <CountUp target={4.9} decimals={1} suffix="★" />
+              </p>
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                Avg customer rating
+              </p>
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-2xl font-extrabold tabular-nums text-[var(--foreground)] sm:text-3xl">
+                <CountUp target={100} suffix="%" />
+              </p>
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                SSLCommerz verified
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Section 2: Dynamic Waste Categories */}
-      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-3">
-            <h2 className="text-3xl font-bold leading-[1.12] tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-[2.65rem]">
-              Waste categories we collect
-            </h2>
-            <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
-              Live categories managed directly in the Admin Dashboard. Open any
-              card to review accepted items and per-kilogram pricing.
-            </p>
+      {/* Section 2: Dynamic Waste Categories (Background Surface) */}
+      <section className="bg-[var(--background)]">
+        <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
+                Live pricing catalog
+              </p>
+              <h2 className="text-3xl font-bold leading-[1.12] tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-[2.65rem]">
+                Waste categories we collect
+              </h2>
+              <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+                Live categories managed directly in the Admin Dashboard. Open
+                any card to review accepted items and per-kilogram pricing.
+              </p>
+            </div>
+            <Link
+              href="/waste-categories"
+              className="inline-flex items-center gap-1.5 text-base font-semibold text-[var(--primary)] underline-offset-4 hover:underline"
+            >
+              View all categories
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link
-            href="/waste-categories"
-            className="inline-flex items-center gap-1.5 text-base font-semibold text-[var(--primary)] underline-offset-4 hover:underline"
-          >
-            View all categories
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
 
-        <div className="mt-12">
-          {catLoading ? (
-            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-96 animate-pulse rounded-2xl border border-[var(--border)] bg-white"
-                />
-              ))}
-            </div>
-          ) : catError ? (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--danger)]/25 bg-[var(--danger-surface)] p-6 text-base text-[var(--danger)]">
-              <span>{catError}</span>
-              <Button variant="outline" size="sm" onClick={loadCatalog}>
-                Try again
-              </Button>
-            </div>
-          ) : categories.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border)] bg-white px-6 py-16 text-center">
-              <p className="text-lg font-bold text-[var(--foreground)]">
-                No active waste categories published yet
-              </p>
-              <p className="mx-auto mt-2 max-w-md text-base text-[var(--muted-foreground)]">
-                Active categories added by Admin appear here and on Services
-                automatically.
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.slice(0, 6).map((cat) => (
-                <motion.article
-                  key={cat.id}
-                  initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white transition-colors hover:border-[var(--primary)]"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--muted)]">
-                    <Image
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-300 hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between gap-5 p-6">
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-3">
+          <div className="mt-12">
+            {catLoading ? (
+              <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-96 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+                  />
+                ))}
+              </div>
+            ) : catError ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--danger)]/25 bg-[var(--danger-surface)] p-6 text-base text-[var(--danger)]">
+                <span>{catError}</span>
+                <Button variant="outline" size="sm" onClick={loadCatalog}>
+                  Try again
+                </Button>
+              </div>
+            ) : categories.length === 0 ? (
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+                <p className="text-lg font-bold text-[var(--foreground)]">
+                  No active waste categories published yet
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-base text-[var(--muted-foreground)]">
+                  Active categories added by Admin appear here and on Services
+                  automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                {categories.slice(0, 6).map((cat, idx) => (
+                  <motion.article
+                    key={cat.id}
+                    initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.38,
+                      delay: prefersReduced ? 0 : Math.min(idx * 0.05, 0.2),
+                      ease: "easeOut",
+                    }}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[0_18px_36px_-22px_rgba(12,107,71,0.35)]"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--muted)]">
+                      <Image
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                      />
+                      <span className="absolute right-3 top-3 rounded-full bg-[var(--surface)]/92 px-3 py-1 text-xs font-bold tabular-nums text-[var(--primary)] shadow-sm backdrop-blur-sm">
+                        BDT {cat.pricePerKgBdt}/kg
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between gap-5 p-6">
+                      <div className="space-y-2.5">
                         <h3 className="text-xl font-bold leading-snug text-[var(--foreground)]">
                           {cat.name}
                         </h3>
-                        <span className="shrink-0 text-sm font-bold tabular-nums text-[var(--primary)]">
-                          BDT {cat.pricePerKgBdt}/kg
-                        </span>
+                        <p className="line-clamp-3 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+                          {cat.description}
+                        </p>
                       </div>
-                      <p className="line-clamp-3 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-                        {cat.description}
-                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-fit"
+                        onClick={() => setSelectedCategory(cat)}
+                      >
+                        Learn More
+                      </Button>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-fit"
-                      onClick={() => setSelectedCategory(cat)}
-                    >
-                      Learn More
-                    </Button>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          )}
+                  </motion.article>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Section 3: Why Choose Us */}
-      <section className="border-y border-[var(--border)] bg-white">
+      {/* Section 3: Why Choose Us (Warm Ivory / Dark Charcoal-Green Alt Surface) */}
+      <section className="border-y border-[var(--border)] bg-[var(--surface-alt)]">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
           <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--secondary-ink)]">
+              Why EcoCycle
+            </p>
             <h2 className="text-3xl font-bold leading-[1.12] tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-[2.65rem]">
-              Why choose EcoCycle
+              Built for honest weighing &amp; clean recovery
             </h2>
             <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
-              Built so households, businesses, and collection teams always work
-              from the same verified weights, prices, and statuses.
+              Households, businesses, and collection teams always work from the
+              same verified weights, prices, and statuses.
             </p>
           </div>
 
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY_CHOOSE_ITEMS.map((item) => {
+            {WHY_CHOOSE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
+                <motion.div
                   key={item.title}
-                  className="flex h-full flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-7"
+                  initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.38,
+                    delay: prefersReduced ? 0 : idx * 0.06,
+                    ease: "easeOut",
+                  }}
+                  className="flex h-full flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 transition-transform duration-200 hover:-translate-y-1"
                 >
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[var(--primary)] shadow-[0_1px_2px_rgba(13,31,23,0.06)]">
+                  <span
+                    className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${item.tint}`}
+                  >
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <h3 className="text-xl font-bold leading-snug text-[var(--foreground)]">
@@ -373,7 +460,7 @@ export function HomeClient() {
                   <p className="text-[15px] leading-relaxed text-[var(--muted-foreground)]">
                     {item.description}
                   </p>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -381,14 +468,19 @@ export function HomeClient() {
       </section>
 
       {/* Section 4: How It Works (GSAP ScrollTrigger sticky story) */}
-      <HowItWorksScroll />
+      <div className="bg-[var(--background)]">
+        <HowItWorksScroll />
+      </div>
 
-      {/* Section 5: Recycling Awareness */}
-      <section className="relative overflow-hidden border-y border-[var(--border)] bg-[var(--muted)]">
+      {/* Section 5: Recycling Awareness (Soft Mint / Deep Obsidian Tint) */}
+      <section className="relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface-soft)]">
         <AwarenessCanvas />
         <div className="relative z-10 mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="space-y-5 lg:col-span-5">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                Sorting habits
+              </p>
               <h2 className="text-3xl font-bold leading-[1.12] tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-[2.6rem]">
                 Better sorting starts before pickup day
               </h2>
@@ -400,177 +492,242 @@ export function HomeClient() {
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-6">
-                <h3 className="text-lg font-bold text-[var(--foreground)]">
-                  Keep materials dry
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-                  Moisture weakens cardboard and paper fibers, making clean
-                  pulping difficult.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-6">
-                <h3 className="text-lg font-bold text-[var(--foreground)]">
-                  Rinse food containers
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-                  A quick rinse removes oils and liquids that spoil whole
-                  collection batches.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-6">
-                <h3 className="text-lg font-bold text-[var(--foreground)]">
-                  Group similar categories
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-                  Separate glass, metal, plastic, and paper so Operators weigh
-                  each category accurately.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-6">
-                <h3 className="text-lg font-bold text-[var(--foreground)]">
-                  Reduce before recycling
-                </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-                  Reusing sturdy jars, bags, and boxes prevents waste from
-                  entering the stream at all.
-                </p>
-              </div>
+              {[
+                {
+                  title: "Keep materials dry",
+                  body: "Moisture weakens cardboard and paper fibers, making clean pulping difficult.",
+                },
+                {
+                  title: "Rinse food containers",
+                  body: "A quick rinse removes oils and liquids that spoil whole collection batches.",
+                },
+                {
+                  title: "Group similar categories",
+                  body: "Separate glass, metal, plastic, and paper so Operators weigh each category accurately.",
+                },
+                {
+                  title: "Reduce before recycling",
+                  body: "Reusing sturdy jars, bags, and boxes prevents waste from entering the stream at all.",
+                },
+              ].map((tip, idx) => (
+                <motion.div
+                  key={tip.title}
+                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: prefersReduced ? 0 : idx * 0.05,
+                  }}
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
+                >
+                  <h3 className="text-lg font-bold text-[var(--foreground)]">
+                    {tip.title}
+                  </h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+                    {tip.body}
+                  </p>
+                </motion.div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 6A: Interactive Waste Prep Guide */}
-      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
-        <div className="max-w-2xl space-y-3">
-          <h2 className="text-3xl font-bold leading-[1.12] tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-[2.65rem]">
-            Quick sorting guide
-          </h2>
-          <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
-            Switch between common materials for practical prep steps before your
-            Operator arrives.
-          </p>
-        </div>
-
-        <div
-          className="mt-9 flex flex-wrap gap-2.5"
-          role="tablist"
-          aria-label="Material sorting guide"
-        >
-          {PREP_GUIDES.map((guide) => {
-            const active = guide.id === activePrepId;
-            return (
-              <button
-                key={guide.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActivePrepId(guide.id)}
-                className={`rounded-full px-5 py-2.5 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
-                  active
-                    ? "bg-[var(--primary)] text-white"
-                    : "border border-[var(--border-strong)] bg-white text-[var(--foreground)] hover:border-[var(--primary)] hover:bg-[var(--muted)]"
-                }`}
-              >
-                {guide.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-6 rounded-2xl border border-[var(--border)] bg-white p-7 sm:p-9">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activePrep.id}
-              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-              className="grid gap-8 md:grid-cols-12"
-            >
-              <div className="space-y-2.5 md:col-span-5">
-                <h3 className="text-2xl font-bold text-[var(--foreground)]">
-                  {activePrep.label} recycling tips
-                </h3>
-                <p className="text-base leading-relaxed text-[var(--muted-foreground)]">
-                  {activePrep.summary}
-                </p>
-              </div>
-              <ul className="space-y-3 text-[15px] text-[var(--foreground)] md:col-span-7">
-                {activePrep.tips.map((tip) => (
-                  <li
-                    key={tip}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-5 py-3.5 leading-relaxed"
-                  >
-                    {tip}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </section>
-
-      {/* Section 6B: Active Service Areas & AI Assistant Spotlight */}
-      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-6 lg:pb-28">
-        <div className="grid gap-7 lg:grid-cols-12">
-          <div className="rounded-3xl border border-[var(--border)] bg-white p-8 sm:p-10 lg:col-span-7">
-            <div className="flex items-center gap-3 text-[var(--primary)]">
-              <MapPin className="h-6 w-6" aria-hidden="true" />
-              <h2 className="text-2xl font-bold text-[var(--foreground)]">
-                Active service coverage
-              </h2>
-            </div>
-            <p className="mt-2.5 text-base leading-relaxed text-[var(--muted-foreground)]">
-              Neighborhoods currently accepting doorstep waste collection
-              requests.
+      {/* Section 6A: Interactive Waste Prep Guide with layoutId Tab Indicator */}
+      <section className="bg-[var(--background)]">
+        <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
+              Prep checklist
             </p>
-            <div className="mt-7">
-              {areaLoading ? (
-                <div className="h-16 animate-pulse rounded-xl bg-[var(--muted)]" />
-              ) : areas.length === 0 ? (
-                <p className="rounded-xl bg-[var(--background)] px-5 py-5 text-base text-[var(--muted-foreground)]">
-                  No active service areas published yet. Areas added by the
-                  Admin appear here automatically.
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-3">
-                  {areas.map((area) => (
-                    <span
-                      key={area.id}
-                      className="rounded-full border border-[var(--border-strong)] bg-[var(--muted)] px-4 py-2 text-[15px] font-semibold text-[var(--foreground)]"
-                    >
-                      {area.name}, {area.city}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+            <h2 className="text-3xl font-bold leading-[1.12] tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-[2.65rem]">
+              Quick sorting guide
+            </h2>
+            <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+              Switch between common materials for practical prep steps before
+              your Operator arrives.
+            </p>
           </div>
 
-          <div className="flex flex-col justify-between gap-7 rounded-3xl bg-[var(--foreground)] p-8 text-white sm:p-10 lg:col-span-5">
-            <div className="space-y-4">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
-                <Sparkles className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h2 className="text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
-                Not sure which category fits?
-              </h2>
-              <p className="text-base leading-relaxed text-[#c9ddd2]">
-                Ask EcoCycle Assistant about accepted materials, prep tips, or
-                how pickup billing works.
+          <div
+            className="mt-9 inline-flex flex-wrap gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5"
+            role="tablist"
+            aria-label="Material sorting guide"
+          >
+            {PREP_GUIDES.map((guide) => {
+              const active = guide.id === activePrepId;
+              return (
+                <button
+                  key={guide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActivePrepId(guide.id)}
+                  className={`relative rounded-full px-5 py-2 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
+                    active
+                      ? "text-[var(--primary-foreground)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="active-prep-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full bg-[var(--primary)]"
+                    />
+                  )}
+                  <span className="relative z-10">{guide.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-9">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePrep.id}
+                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="grid gap-8 md:grid-cols-12"
+              >
+                <div className="space-y-2.5 md:col-span-5">
+                  <h3 className="text-2xl font-bold text-[var(--foreground)]">
+                    {activePrep.label} recycling tips
+                  </h3>
+                  <p className="text-base leading-relaxed text-[var(--muted-foreground)]">
+                    {activePrep.summary}
+                  </p>
+                </div>
+                <ul className="space-y-3 text-[15px] text-[var(--foreground)] md:col-span-7">
+                  {activePrep.tips.map((tip) => (
+                    <li
+                      key={tip}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-5 py-3.5 leading-relaxed"
+                    >
+                      {tip}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 6B: Testimonials & Customer Reviews */}
+      <PublicReviews />
+
+      {/* Section 7: Active Service Areas & AI Assistant Spotlight */}
+      <section className="bg-[var(--background)]">
+        <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
+          <div className="grid gap-7 lg:grid-cols-12">
+            <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10 lg:col-span-7">
+              <div className="flex items-center gap-3 text-[var(--accent)]">
+                <MapPin className="h-6 w-6" aria-hidden="true" />
+                <h2 className="text-2xl font-bold text-[var(--foreground)]">
+                  Active service coverage
+                </h2>
+              </div>
+              <p className="mt-2.5 text-base leading-relaxed text-[var(--muted-foreground)]">
+                Neighborhoods currently accepting doorstep waste collection
+                requests.
               </p>
+              <div className="mt-7">
+                {areaLoading ? (
+                  <div className="h-16 animate-pulse rounded-xl bg-[var(--muted)]" />
+                ) : areas.length === 0 ? (
+                  <p className="rounded-xl bg-[var(--background)] px-5 py-5 text-base text-[var(--muted-foreground)]">
+                    No active service areas published yet. Areas added by the
+                    Admin appear here automatically.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-3">
+                    {areas.map((area) => (
+                      <span
+                        key={area.id}
+                        className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2 text-[15px] font-semibold text-[var(--accent-ink)]"
+                      >
+                        {area.name}, {area.city}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
+
+            <div className="flex flex-col justify-between gap-7 rounded-3xl border border-[#1d4b37] bg-[#0b3324] p-8 text-white sm:p-10 lg:col-span-5">
+              <div className="space-y-4">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#22c55e]/20 text-[#4ade80]">
+                  <Sparkles className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h2 className="text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
+                  Not sure which category fits?
+                </h2>
+                <p className="text-base leading-relaxed text-[#c9ddd2]">
+                  Ask EcoCycle Assistant about accepted materials, prep tips, or
+                  how pickup billing works.
+                </p>
+              </div>
+              <Button
+                variant="accent"
+                size="lg"
+                onClick={() =>
+                  window.dispatchEvent(new Event("ecocycle:open-assistant"))
+                }
+                className="w-fit"
+              >
+                Open EcoCycle Assistant
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 8: Strong Final CTA Band before Footer */}
+      <section className="relative overflow-hidden bg-[#09281c] text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_15%_50%,rgba(34,197,94,0.16),transparent_65%),radial-gradient(45%_70%_at_85%_40%,rgba(245,158,11,0.14),transparent_65%)]"
+        />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-20 sm:px-6 lg:flex-row lg:items-center lg:py-24">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f59e0b]">
+              Ready when you are
+            </p>
+            <h2 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-[2.8rem]">
+              Clear your recyclables with{" "}
+              <span className="font-serif-display font-normal italic text-[#4ade80]">
+                one scheduled visit.
+              </span>
+            </h2>
+            <p className="text-base leading-relaxed text-[#c7dfd2] sm:text-lg">
+              Pick your Dhaka neighborhood, list estimated kilograms, and pay
+              only after your Operator weighs and logs the collection.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3.5">
+            <Link href={pickupHref}>
+              <Button variant="secondary" size="lg">
+                Book Your First Pickup
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Button>
+            </Link>
             <Button
               variant="outline"
               size="lg"
               onClick={() =>
                 window.dispatchEvent(new Event("ecocycle:open-assistant"))
               }
-              className="w-fit border-white bg-white text-[var(--foreground)] hover:bg-[var(--muted)]"
+              className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
             >
-              Open EcoCycle Assistant
+              Chat with EcoCycle AI
             </Button>
           </div>
         </div>

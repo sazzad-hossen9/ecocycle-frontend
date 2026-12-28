@@ -135,7 +135,7 @@ export function HowItWorksScroll() {
           <div
             ref={progressRef}
             aria-hidden="true"
-            className="absolute bottom-3 left-3 top-3 w-0.5 origin-top bg-[var(--primary)] sm:left-4"
+            className="absolute bottom-3 left-3 top-3 w-0.5 origin-top bg-gradient-to-b from-[var(--primary)] via-[var(--accent)] to-[var(--secondary)] sm:left-4"
           />
 
           {STEPS.map((item) => {
@@ -144,11 +144,11 @@ export function HowItWorksScroll() {
               <article
                 key={item.step}
                 data-step-card
-                className="relative grid gap-4 rounded-2xl border border-[var(--border)] bg-white p-6 shadow-[0_1px_2px_rgba(13,31,23,0.04)] sm:grid-cols-[auto_1fr] sm:items-start sm:p-7"
+                className="relative grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_1px_2px_rgba(13,31,23,0.04)] transition-colors hover:border-[var(--primary)]/50 sm:grid-cols-[auto_1fr] sm:items-start sm:p-7"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[2.2rem] top-8 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--primary)] bg-white sm:-left-[2.65rem]"
+                  className="absolute -left-[2.2rem] top-8 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--primary)] bg-[var(--surface)] sm:-left-[2.65rem]"
                 />
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--muted)] text-[var(--primary)]">
                   <Icon className="h-6 w-6" aria-hidden="true" />

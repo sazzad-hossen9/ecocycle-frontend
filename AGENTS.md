@@ -21,25 +21,35 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## EcoCycle Engineering & Design Guidelines
 
-### Design System (Strict 3-Color Green System)
-- **Hero Green:** `#0c6b47` (`--primary`), hover `#095437` (`--primary-hover`), soft tint `#e6f2ec` (`--muted`).
-- **Clean Neutral Surfaces:** `#f7faf8` (`--background`), `#ffffff` (`--surface`), hairline borders `#d1ddd6` / `#b1c5ba`.
-- **Deep Ink:** `#0d1f17` (`--foreground`), secondary ink `#3c5247` (`--muted-foreground`).
-- **Semantic Danger Only:** `#9f1d1d` / `#fef2f2` reserved strictly for destructive errors and validation failures.
-- Keep status badges, charts, and dashboard components inside this green-to-charcoal palette. Avoid rainbow badge/chart hues.
+### Design System (Light/Dark Mode + Neutrals & 3 Brand Colors)
+- **Theme Engine:** Class-based dark mode via `next-themes` (`attribute="class"`, `defaultTheme="system"`, `enableSystem`, `storageKey="ecocycle-theme"`, `suppressHydrationWarning` on `<html>`), Tailwind v4 `@custom-variant dark (&:where(.dark, .dark *));`, animated Sun/Moon `ThemeToggle` in Navbar, mobile menu, AuthShell, and all 3 dashboard headers.
+- **3 Distinct Brand Colors:**
+  1. **Primary — Eco Emerald / Forest Green:** `#0c6b47` (Light) / `#22c55e` (Dark) — brand identity, active states, structural highlights.
+  2. **Secondary — Warm Amber / Sunburst Gold:** `#d97706` (Light) / `#f59e0b` (Dark) — primary CTAs, ratings/stars, attention badges, unread counters.
+  3. **Tertiary — Fresh Teal / Sky-Mint:** `#0f766e` (Light) / `#2dd4bf` (Dark) — secondary accents, data visualizations, feature badges.
+- **Layered Neutrals:**
+  - Light: `--background` `#f6f8f6`, `--surface` `#ffffff`, `--surface-soft` `#eef5f1`, `--surface-alt` `#f9f6f0`, `--foreground` `#0d1f17`, `--border` `#d2ded7`.
+  - Dark: `--background` `#080d0b`, `--surface` `#101915`, `--surface-soft` `#0c1411`, `--surface-alt` `#131c17`, `--foreground` `#f2f7f4`, `--border` `#1e2e27`.
+- **Semantic Danger Only:** `#b42318` / `#f87171` reserved strictly for destructive errors and validation failures.
+- Keep charts (`AdminAnalyticsCharts`, `OperatorDashboardPage`) theme-aware via `useTheme()` with readable dark gridlines, axis ticks, and tooltips.
 
-### Typography Scale
-- Font family: `Plus Jakarta Sans` (`400`, `500`, `600`, `700`, `800`).
+### Typography Scale (Dual-Font Display H1)
+- Font families: `Plus Jakarta Sans` (`400..800`) + `Instrument Serif` (normal + italic, `.font-serif-display`).
 - Base body: `16px` (`1rem`), `line-height: 1.6`.
-- Hero display `h1`: `clamp(2.6rem, 5vw, 4.15rem)`, `font-weight: 800`, tight display tracking (`-0.035em`).
+- Homepage Hero `h1`: dual-font & dual-color editorial centerpiece combining `Plus Jakarta Sans` 800 (primary ink) with `Instrument Serif` italic (`var(--primary)` accent).
 - Section `h2`: `text-3xl sm:text-4xl lg:text-[2.65rem]`, `font-weight: 700`.
-- Card headings `h3`: `text-xl`, `font-weight: 700`.
+- Always keep base element color rules inside `@layer base` in `globals.css` so utility classes like `text-white` or `text-[var(--secondary)]` are never overridden.
 
 ### Motion Architecture (Three.js Removed)
 - Three.js (`three`, `@types/three`, `three-eco-loop.tsx`) has been permanently removed for faster load times and cleaner UX.
-- Use **GSAP + ScrollTrigger** (`gsap.context()`, `gsap.matchMedia()`, proper cleanup) for hero entrances and sticky scroll storytelling (`HowItWorksScroll`).
-- Use **Motion (`framer-motion`)** for micro-interactions, modals, tabs, drawers, wizard transitions, and restrained `whileInView` reveals.
-- Always honor `prefers-reduced-motion` and pause canvas/ambient loops (`AmbientLeaves`, `AwarenessCanvas`) when offscreen or when the tab is hidden.
+- **Session Intro Preloader (`IntroPreloader`):** ~1.25s brand curtain reveal shown once per session (`sessionStorage: "ecocycle_intro_seen"`), skipped under `prefers-reduced-motion`, hydration-safe via `useSyncExternalStore`.
+- **GSAP + ScrollTrigger** (`gsap.context()`, `gsap.matchMedia()`, proper cleanup) for hero staggered entrances and sticky scroll storytelling (`HowItWorksScroll`).
+- **Motion (`framer-motion`)** for `CountUp` counters, `layoutId` tab indicators, modals, `ProfilePopover`, `ThemeToggle`, and restrained `whileInView` reveals.
+- Always honor `prefers-reduced-motion`, pause ambient canvases (`AmbientLeaves`, `AwarenessCanvas`) when offscreen/hidden, and redraw them on theme class change via `MutationObserver`.
+
+### High-Trust Homepage & Account UX
+- Homepage `/` alternates surfaces cleanly across Hero (dual-font `<h1>`, Warm Amber CTA, `HeroMedia` overlap cards, live trust strip), Categories, Why EcoCycle, How It Works, Awareness, Quick Sorting Guide (`layoutId`), **`PublicReviews`** (average rating + featured review + 5 Dhaka reviews), Coverage/AI Spotlight, and a dark forest-green Final CTA band right before the Footer.
+- **`ProfilePopover` & `ProfileEditor`:** Accessible popover in Navbar & all 3 dashboard headers (avatar/initials, name, email, role badge, Dashboard, Profile, Notifications, inline Light/Dark toggle, Sign out). Real Cloudinary circular avatar upload (`POST /api/v1/uploads/image` `folder: "profiles"` + `PATCH /api/v1/users/me`) on `/dashboard/profile`, `/operator/profile`, and `/admin/profile`, synced live via `ecocycle:profile-updated`.
 
 ### Photography Asset Standard
 - Use crisp, authentic, high-resolution **real-world photography** hosted on Cloudinary (`res.cloudinary.com/dlip3ev2/image/upload/...`).

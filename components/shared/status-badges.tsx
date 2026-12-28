@@ -3,8 +3,8 @@ import type { PaymentStatus, RequestStatus } from "@/lib/api/customer";
 import { cn } from "@/lib/utils";
 
 /**
- * Disciplined 3-color status hierarchy (Hero Green, Neutral Surface, Deep Ink).
- * Only destructive failure states use the restrained danger token.
+ * 3-color brand status hierarchy (Emerald, Warm Amber, Fresh Teal + Neutrals)
+ * calibrated for strong legibility in both Light Mode and Dark Mode.
  */
 const REQUEST_STATUS_META: Record<
   RequestStatus,
@@ -12,27 +12,30 @@ const REQUEST_STATUS_META: Record<
 > = {
   REQUESTED: {
     label: "Requested",
-    className: "border border-[var(--border-strong)] bg-white text-[var(--foreground)]",
+    className:
+      "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)]",
   },
   APPROVED: {
     label: "Approved",
-    className: "border border-[var(--primary)]/25 bg-[var(--muted)] text-[var(--primary)]",
+    className: "bg-[var(--accent-soft)] text-[var(--accent-ink)]",
   },
   SCHEDULED: {
     label: "Scheduled",
-    className: "border border-[var(--primary)]/45 bg-white text-[var(--primary)]",
+    className:
+      "border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent-ink)]",
   },
   COLLECTED: {
     label: "Collected",
-    className: "bg-[#d6ebe0] text-[#0a4a31]",
+    className: "bg-[var(--muted)] text-[var(--primary)]",
   },
   AWAITING_PAYMENT: {
     label: "Awaiting payment",
-    className: "bg-[var(--foreground)] text-white",
+    className: "bg-[var(--secondary-soft)] text-[var(--secondary-ink)]",
   },
   PAID: {
     label: "Paid",
-    className: "border border-[var(--primary)]/35 bg-[#e1f1e9] text-[#095437]",
+    className:
+      "border border-[var(--primary)]/35 bg-[var(--success-surface)] text-[var(--success)]",
   },
   COMPLETED: {
     label: "Completed",
@@ -40,11 +43,13 @@ const REQUEST_STATUS_META: Record<
   },
   REJECTED: {
     label: "Rejected",
-    className: "border border-[var(--danger)]/25 bg-[var(--danger-surface)] text-[var(--danger)]",
+    className:
+      "border border-[var(--danger)]/25 bg-[var(--danger-surface)] text-[var(--danger)]",
   },
   CANCELLED: {
     label: "Cancelled",
-    className: "border border-[var(--border)] bg-[#eef2ef] text-[var(--muted-foreground)]",
+    className:
+      "border border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)]",
   },
 };
 
@@ -54,11 +59,12 @@ const PAYMENT_STATUS_META: Record<
 > = {
   UNPAID: {
     label: "Unpaid",
-    className: "border border-[var(--border-strong)] bg-white text-[var(--muted-foreground)]",
+    className:
+      "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted-foreground)]",
   },
   PENDING: {
     label: "Pending",
-    className: "bg-[var(--foreground)] text-white",
+    className: "bg-[var(--secondary-soft)] text-[var(--secondary-ink)]",
   },
   PAID: {
     label: "Paid",
@@ -66,7 +72,8 @@ const PAYMENT_STATUS_META: Record<
   },
   FAILED: {
     label: "Failed",
-    className: "border border-[var(--danger)]/25 bg-[var(--danger-surface)] text-[var(--danger)]",
+    className:
+      "border border-[var(--danger)]/25 bg-[var(--danger-surface)] text-[var(--danger)]",
   },
 };
 
@@ -117,7 +124,7 @@ export function GatewayModeBadge({
         "whitespace-nowrap",
         mode === "LIVE"
           ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-          : "border border-[var(--border-strong)] bg-[var(--muted)] text-[var(--foreground)]",
+          : "bg-[var(--secondary-soft)] text-[var(--secondary-ink)]",
         className
       )}
     >

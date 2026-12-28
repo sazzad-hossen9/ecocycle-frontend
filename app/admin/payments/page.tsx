@@ -173,15 +173,15 @@ export default function AdminPaymentsPage() {
           </p>
         </Card>
 
-        <Card className="space-y-2 border-[#f59e0b]/40 bg-[#fef3c7]/20 p-5">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#92400e]">
+        <Card className="space-y-2 border-[var(--secondary)]/40 bg-[var(--secondary-soft)] p-5">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--secondary-ink)]">
             <span>Sandbox Paid (Excluded)</span>
             <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
           </div>
           <p className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--foreground)]">
             {summary ? `BDT ${summary.sandboxPaidBdt}` : "—"}
           </p>
-          <p className="text-xs text-[#92400e]/90">
+          <p className="text-xs text-[var(--secondary-ink)]">
             {summary
               ? `${summary.sandboxPaidCount} test payment${summary.sandboxPaidCount === 1 ? "" : "s"} — excluded from actual revenue`
               : "Loading sandbox totals..."}

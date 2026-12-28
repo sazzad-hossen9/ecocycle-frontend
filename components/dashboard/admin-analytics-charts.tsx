@@ -1,5 +1,7 @@
 "use client";
 
+import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -19,13 +21,59 @@ import { getRequestStatusLabel } from "@/components/shared/status-badges";
 import { Card } from "@/components/ui/card";
 import type { AdminAnalyticsOverview } from "@/lib/api/analytics";
 
-const SPLIT_COLORS = ["#0c6b47", "#c5d6cc"];
+const emptySubscribe = () => () => undefined;
+
+function useIsDarkTheme(): boolean {
+  const { resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  return mounted && resolvedTheme === "dark";
+}
 
 export function AdminAnalyticsCharts({
   overview,
 }: {
   overview: AdminAnalyticsOverview;
 }) {
+  const isDark = useIsDarkTheme();
+
+  const palette = isDark
+    ? {
+        primary: "#22c55e",
+        secondary: "#f59e0b",
+        accent: "#2dd4bf",
+        neutralSlice: "#355043",
+        grid: "#1e2e27",
+        tick: "#9cb2a6",
+        tooltipBg: "#101915",
+        tooltipBorder: "#2c4338",
+        tooltipText: "#f2f7f4",
+      }
+    : {
+        primary: "#0c6b47",
+        secondary: "#d97706",
+        accent: "#0f766e",
+        neutralSlice: "#c5d6cc",
+        grid: "#e2ebe6",
+        tick: "#3f554a",
+        tooltipBg: "#ffffff",
+        tooltipBorder: "#d2ded7",
+        tooltipText: "#0d1f17",
+      };
+
+  const tooltipStyle = {
+    backgroundColor: palette.tooltipBg,
+    border: `1px solid ${palette.tooltipBorder}`,
+    borderRadius: "12px",
+    color: palette.tooltipText,
+    fontSize: "12px",
+  };
+
+  const splitColors = [palette.primary, palette.neutralSlice];
+
   const monthlyCollectionData = overview.monthlyCollections.map((pt) => ({
     label: pt.label,
     requests: pt.requestCount,
@@ -100,25 +148,29 @@ export function AdminAnalyticsCharts({
                   data={monthlyCollectionData}
                   margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4ebe7" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: palette.tick }} />
                   <YAxis
                     yAxisId="left"
                     allowDecimals={false}
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: 11, fill: palette.tick }}
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: 11, fill: palette.tick }}
                   />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    itemStyle={{ color: palette.tooltipText }}
+                    labelStyle={{ color: palette.tick }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12, color: palette.tick }} />
                   <Bar
                     yAxisId="left"
                     dataKey="requests"
                     name="Requests"
-                    fill="#0c6b47"
+                    fill={palette.primary}
                     radius={[6, 6, 0, 0]}
                   />
                   <Line
@@ -126,9 +178,9 @@ export function AdminAnalyticsCharts({
                     type="monotone"
                     dataKey="weightKg"
                     name="Collected (kg)"
-                    stroke="#0d1f17"
+                    stroke={palette.secondary}
                     strokeWidth={2.5}
-                    dot={{ r: 3.5 }}
+                    dot={{ r: 3.5, fill: palette.secondary }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -156,14 +208,19 @@ export function AdminAnalyticsCharts({
                   data={monthlyRevenueData}
                   margin={{ top: 8, right: 12, left: -8, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4ebe7" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(val) => `BDT ${val}`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: palette.tick }} />
+                  <YAxis tick={{ fontSize: 11, fill: palette.tick }} />
+                  <Tooltip
+                    formatter={(val) => `BDT ${val}`}
+                    contentStyle={tooltipStyle}
+                    itemStyle={{ color: palette.tooltipText }}
+                    labelStyle={{ color: palette.tick }}
+                  />
                   <Bar
                     dataKey="revenueBdt"
                     name="Revenue (BDT)"
-                    fill="#0c6b47"
+                    fill={palette.secondary}
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -194,18 +251,21 @@ export function AdminAnalyticsCharts({
                   data={categoryData}
                   margin={{ top: 8, right: 8, left: -16, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4ebe7" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: palette.tick }} />
+                  <YAxis tick={{ fontSize: 11, fill: palette.tick }} />
                   <Tooltip
                     formatter={(val) => [`${val} kg`, "Collected"]}
                     labelFormatter={(_, payload) =>
                       String(payload?.[0]?.payload?.fullName ?? "")
                     }
+                    contentStyle={tooltipStyle}
+                    itemStyle={{ color: palette.tooltipText }}
+                    labelStyle={{ color: palette.tick }}
                   />
                   <Bar
                     dataKey="weightKg"
-                    fill="#0c6b47"
+                    fill={palette.accent}
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -244,12 +304,16 @@ export function AdminAnalyticsCharts({
                     {recyclingData.map((_, idx) => (
                       <Cell
                         key={idx}
-                        fill={SPLIT_COLORS[idx % SPLIT_COLORS.length]}
+                        fill={splitColors[idx % splitColors.length]}
                       />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(val) => `${val} kg`} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Tooltip
+                    formatter={(val) => `${val} kg`}
+                    contentStyle={tooltipStyle}
+                    itemStyle={{ color: palette.tooltipText }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12, color: palette.tick }} />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -275,18 +339,26 @@ export function AdminAnalyticsCharts({
                   layout="vertical"
                   margin={{ top: 4, right: 16, left: 16, bottom: 4 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4ebe7" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fontSize: 11, fill: palette.tick }}
+                  />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={106}
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: 11, fill: palette.tick }}
                   />
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    itemStyle={{ color: palette.tooltipText }}
+                    labelStyle={{ color: palette.tick }}
+                  />
                   <Bar
                     dataKey="count"
-                    fill="#0c6b47"
+                    fill={palette.primary}
                     radius={[0, 6, 6, 0]}
                   />
                 </BarChart>
@@ -354,7 +426,7 @@ export function AdminAnalyticsCharts({
                         {area.areaName}
                       </p>
                       <p className="text-[var(--muted-foreground)]">
-                        {area.areaCity} • {area.requestCount} req
+                        {area.areaCity} &bull; {area.requestCount} req
                       </p>
                     </div>
                     <span className="shrink-0 font-semibold tabular-nums">
@@ -431,8 +503,9 @@ export function AdminAnalyticsCharts({
                       </span>
                     </div>
                     <p className="tabular-nums text-[var(--muted-foreground)]">
-                      {center.processedRecords} rec • {center.recyclableWeightKg}{" "}
-                      kg recycled • {center.nonRecyclableWeightKg} kg non-recycled
+                      {center.processedRecords} rec &bull;{" "}
+                      {center.recyclableWeightKg} kg recycled &bull;{" "}
+                      {center.nonRecyclableWeightKg} kg non-recycled
                     </p>
                   </div>
                 ))}

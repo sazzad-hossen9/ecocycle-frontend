@@ -282,7 +282,7 @@ export default function RequestDetailPage() {
             paymentNotice.tone === "ok"
               ? "rounded-xl border border-[var(--primary)]/25 bg-[var(--success-surface)] px-4 py-3 text-sm font-medium text-[var(--success)]"
               : paymentNotice.tone === "warn"
-                ? "rounded-xl border border-[#f59e0b]/40 bg-[#fef3c7]/70 px-4 py-3 text-sm font-medium text-[#92400e]"
+                ? "rounded-xl border border-[var(--secondary)]/40 bg-[var(--secondary-soft)] px-4 py-3 text-sm font-medium text-[var(--secondary-ink)]"
                 : "rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-surface)] px-4 py-3 text-sm font-medium text-[var(--danger)]"
           }
         >
@@ -291,12 +291,12 @@ export default function RequestDetailPage() {
       )}
 
       {hasPendingPayment && (
-        <Card className="flex flex-wrap items-center justify-between gap-4 border-[#f59e0b]/40 bg-[#fef3c7]/45 p-4 text-sm">
+        <Card className="flex flex-wrap items-center justify-between gap-4 border-[var(--secondary)]/40 bg-[var(--secondary-soft)] p-4 text-sm">
           <div className="space-y-0.5">
-            <p className="font-semibold text-[#92400e]">
+            <p className="font-semibold text-[var(--secondary-ink)]">
               Payment pending verification
             </p>
-            <p className="text-xs text-[#92400e]/90">
+            <p className="text-xs text-[var(--secondary-ink)]">
               Attempt{" "}
               <span className="font-mono">
                 {request.activePaymentTranId ?? "in progress"}

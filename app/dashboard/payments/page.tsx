@@ -180,7 +180,7 @@ export default function CustomerPaymentsPage() {
             actionMessage.tone === "ok"
               ? "rounded-xl border border-[var(--primary)]/25 bg-[var(--success-surface)] px-4 py-3 text-sm font-medium text-[var(--success)]"
               : actionMessage.tone === "warn"
-                ? "rounded-xl border border-[#f59e0b]/40 bg-[#fef3c7]/70 px-4 py-3 text-sm font-medium text-[#92400e]"
+                ? "rounded-xl border border-[var(--secondary)]/40 bg-[var(--secondary-soft)] px-4 py-3 text-sm font-medium text-[var(--secondary-ink)]"
                 : "rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-surface)] px-4 py-3 text-sm font-medium text-[var(--danger)]"
           }
         >
@@ -492,7 +492,7 @@ export default function CustomerPaymentsPage() {
             </div>
 
             {selected.gatewayMode === "SANDBOX" && (
-              <div className="rounded-xl border border-[#f59e0b]/40 bg-[#fef3c7]/60 px-3.5 py-2.5 text-xs text-[#92400e]">
+              <div className="rounded-xl border border-[var(--secondary)]/40 bg-[var(--secondary-soft)] px-3.5 py-2.5 text-xs text-[var(--secondary-ink)]">
                 This is a Sandbox test transaction. No real money was charged,
                 and it is excluded from actual live revenue totals.
               </div>

@@ -59,8 +59,14 @@ export default function ServicesPage() {
   return (
     <main className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
       <header className="max-w-2xl space-y-4">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+          Doorstep pickup menu
+        </p>
         <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--foreground)] sm:text-5xl">
-          Our collection services
+          Our collection{" "}
+          <span className="font-serif-display font-normal italic text-[var(--primary)]">
+            services
+          </span>
         </h1>
         <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
           Every pickup service is powered directly by active waste categories
@@ -75,7 +81,7 @@ export default function ServicesPage() {
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-80 animate-pulse rounded-2xl border border-[var(--border)] bg-white"
+                className="h-80 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
               />
             ))}
           </div>
@@ -87,7 +93,7 @@ export default function ServicesPage() {
             </Button>
           </div>
         ) : services.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-white px-6 py-16 text-center">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
             <p className="text-base font-medium text-[var(--foreground)]">
               No active collection services published yet
             </p>
@@ -109,7 +115,7 @@ export default function ServicesPage() {
                   ease: "easeOut",
                 }}
                 whileHover={prefersReduced ? undefined : { y: -3 }}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-[0_1px_2px_rgba(17,33,25,0.03)] transition-colors hover:border-[var(--primary)]"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(17,33,25,0.03)] transition-colors hover:border-[var(--primary)]"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--muted)]">
                   <Image
@@ -119,23 +125,21 @@ export default function ServicesPage() {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover"
                   />
+                  <span className="absolute right-3 top-3 rounded-full bg-[var(--surface)]/92 px-3 py-1 text-xs font-bold tabular-nums text-[var(--primary)] shadow-sm backdrop-blur-sm">
+                    BDT {service.pricePerKgBdt}/kg
+                  </span>
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-5 p-6">
                   <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-lg font-semibold text-[var(--foreground)]">
-                        {service.name} Collection
-                      </h2>
-                      <span className="shrink-0 text-xs font-semibold tabular-nums text-[var(--primary)]">
-                        BDT {service.pricePerKgBdt}/kg
-                      </span>
-                    </div>
+                    <h2 className="text-lg font-bold text-[var(--foreground)]">
+                      {service.name} Collection
+                    </h2>
                     <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                       {service.description}
                     </p>
                   </div>
                   <Link href={pickupHref} className="w-fit">
-                    <Button size="sm">
+                    <Button variant="secondary" size="sm">
                       Request Pickup
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>

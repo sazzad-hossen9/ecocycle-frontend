@@ -24,8 +24,11 @@ export function AwarenessCanvas() {
     let phase = 0;
 
     const draw = () => {
+      const isDark = document.documentElement.classList.contains("dark");
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = "rgba(12, 107, 71, 0.11)";
+      ctx.strokeStyle = isDark
+        ? "rgba(45, 212, 191, 0.14)"
+        : "rgba(12, 107, 71, 0.11)";
       ctx.lineWidth = 1.25;
 
       const rows = 9;
@@ -102,10 +105,19 @@ export function AwarenessCanvas() {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
+    const themeObserver = new MutationObserver(() => {
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
       stop();
       observer.disconnect();
       ro.disconnect();
+      themeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);

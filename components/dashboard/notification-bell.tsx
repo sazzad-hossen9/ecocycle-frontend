@@ -163,13 +163,13 @@ export function NotificationBell() {
         }
         aria-expanded={open}
         aria-haspopup="menu"
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-white text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[10px] font-semibold leading-none text-white tabular-nums"
+            className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--secondary)] px-1 text-[10px] font-bold leading-none text-[var(--secondary-foreground)] tabular-nums"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -180,7 +180,7 @@ export function NotificationBell() {
         <div
           role="menu"
           aria-label="Recent notifications"
-          className="fixed right-3 top-16 z-50 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-xl lg:absolute lg:right-0 lg:top-11"
+          className="fixed right-3 top-16 z-50 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.75)] lg:absolute lg:right-0 lg:top-11"
         >
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
             <div>

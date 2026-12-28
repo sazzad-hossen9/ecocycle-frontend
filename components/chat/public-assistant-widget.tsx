@@ -53,7 +53,7 @@ export function PublicAssistantWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? "Close EcoCycle Assistant" : "Open EcoCycle Assistant"}
-        className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-sm font-medium text-white shadow-lg transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+        className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] shadow-lg transition-transform hover:scale-[1.03] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
         <span className="hidden sm:inline">Ask EcoCycle</span>

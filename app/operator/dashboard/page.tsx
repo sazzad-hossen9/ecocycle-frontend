@@ -10,7 +10,8 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -33,9 +34,44 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { operatorApi, type OperatorOverview } from "@/lib/api/operator";
 
-const PIE_COLORS = ["#0c6b47", "#1f8a5e", "#5aa886", "#9ac9b4", "#0d1f17"];
+const emptySubscribe = () => () => undefined;
 
 export default function OperatorDashboardPage() {
+  const { resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const isDark = mounted && resolvedTheme === "dark";
+
+  const chartPalette = isDark
+    ? {
+        primary: "#22c55e",
+        grid: "#1e2e27",
+        tick: "#9cb2a6",
+        tooltipBg: "#101915",
+        tooltipBorder: "#2c4338",
+        tooltipText: "#f2f7f4",
+        pie: ["#22c55e", "#2dd4bf", "#f59e0b", "#4ade80", "#9cb2a6"],
+      }
+    : {
+        primary: "#0c6b47",
+        grid: "#e2ebe6",
+        tick: "#3f554a",
+        tooltipBg: "#ffffff",
+        tooltipBorder: "#d2ded7",
+        tooltipText: "#0d1f17",
+        pie: ["#0c6b47", "#0f766e", "#d97706", "#16a34a", "#64748b"],
+      };
+
+  const tooltipStyle = {
+    backgroundColor: chartPalette.tooltipBg,
+    border: `1px solid ${chartPalette.tooltipBorder}`,
+    borderRadius: "12px",
+    color: chartPalette.tooltipText,
+    fontSize: "12px",
+  };
   const [overview, setOverview] = useState<OperatorOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -208,11 +244,28 @@ export default function OperatorDashboardPage() {
                       data={statusChartData}
                       margin={{ top: 8, right: 12, left: -16, bottom: 8 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e4ebe7" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="count" fill="#0f5c41" radius={[6, 6, 0, 0]} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke={chartPalette.grid}
+                      />
+                      <XAxis
+                        dataKey="name"
+                        tick={{ fontSize: 11, fill: chartPalette.tick }}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        tick={{ fontSize: 11, fill: chartPalette.tick }}
+                      />
+                      <Tooltip
+                        contentStyle={tooltipStyle}
+                        itemStyle={{ color: chartPalette.tooltipText }}
+                        labelStyle={{ color: chartPalette.tick }}
+                      />
+                      <Bar
+                        dataKey="count"
+                        fill={chartPalette.primary}
+                        radius={[6, 6, 0, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -248,12 +301,18 @@ export default function OperatorDashboardPage() {
                         {categoryChartData.map((_, idx) => (
                           <Cell
                             key={idx}
-                            fill={PIE_COLORS[idx % PIE_COLORS.length]}
+                            fill={chartPalette.pie[idx % chartPalette.pie.length]}
                           />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(val) => `${val} kg`} />
-                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Tooltip
+                        formatter={(val) => `${val} kg`}
+                        contentStyle={tooltipStyle}
+                        itemStyle={{ color: chartPalette.tooltipText }}
+                      />
+                      <Legend
+                        wrapperStyle={{ fontSize: 12, color: chartPalette.tick }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 )}

@@ -147,7 +147,7 @@ function PaymentResultContent() {
     return (
       <Card className="mx-auto max-w-lg space-y-4 p-8 text-center">
         <AlertTriangle
-          className="mx-auto h-10 w-10 text-[#92400e]"
+          className="mx-auto h-10 w-10 text-[var(--secondary-ink)]"
           aria-hidden="true"
         />
         <h1 className="text-xl font-semibold text-[var(--foreground)]">
@@ -202,7 +202,7 @@ function PaymentResultContent() {
               <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
             </span>
           ) : isFlagged ? (
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fef3c7] text-[#92400e]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--secondary-soft)] text-[var(--secondary-ink)]">
               <AlertTriangle className="h-7 w-7" aria-hidden="true" />
             </span>
           ) : isFailed ? (
@@ -210,7 +210,7 @@ function PaymentResultContent() {
               <XCircle className="h-7 w-7" aria-hidden="true" />
             </span>
           ) : (
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fef3c7] text-[#92400e]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--secondary-soft)] text-[var(--secondary-ink)]">
               <Clock className="h-7 w-7" aria-hidden="true" />
             </span>
           )}
@@ -259,7 +259,7 @@ function PaymentResultContent() {
         {notice && (
           <div
             role="status"
-            className="rounded-xl border border-[#f59e0b]/40 bg-[#fef3c7]/70 px-4 py-3 text-xs font-medium text-[#92400e]"
+            className="rounded-xl border border-[var(--secondary)]/40 bg-[var(--secondary-soft)] px-4 py-3 text-xs font-medium text-[var(--secondary-ink)]"
           >
             {notice}
           </div>

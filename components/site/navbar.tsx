@@ -1,13 +1,19 @@
 "use client";
 
-import { ChevronDown, LogOut, Menu, Recycle, User, X } from "lucide-react";
+import { Menu, Recycle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  getProfilePath,
+  ProfilePopover,
+  UserAvatar,
+} from "@/components/shared/profile-popover";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { clearCachedAccessToken } from "@/lib/api-client";
+import { apiFetch, clearCachedAccessToken } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
-import { isRole, ROLE_DASHBOARD_PATH, ROLE_LABEL } from "@/lib/roles";
+import { isRole, ROLE_DASHBOARD_PATH, ROLE_LABEL, type Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_LINKS = [
@@ -17,43 +23,104 @@ const PUBLIC_LINKS = [
   { href: "/waste-categories", label: "Categories" },
 ];
 
+interface LiveProfile {
+  id: string;
+  name: string;
+  email: string;
+  image?: string | null;
+  role: Role;
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [liveUser, setLiveUser] = useState<LiveProfile | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
-  const user = session?.user as
-    | { name?: string; email?: string; image?: string | null; role?: unknown }
+  const sessionUser = session?.user as
+    | { id?: string; name?: string; email?: string; image?: string | null; role?: unknown }
     | undefined;
-  const role = isRole(user?.role) ? user.role : null;
-  const dashboardHref = role ? ROLE_DASHBOARD_PATH[role] : "/dashboard";
+
+  useEffect(() => {
+    if (!sessionUser?.id) return;
+    let active = true;
+    apiFetch<{ user: LiveProfile }>("/api/v1/auth/me")
+      .then((res) => {
+        if (active && isRole(res.user?.role)) {
+          setLiveUser(res.user);
+        }
+      })
+      .catch(() => {
+        // Fall back to session cookie user if token exchange is briefly unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, [sessionUser?.id]);
+
+  useEffect(() => {
+    const onUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<LiveProfile>).detail;
+      if (detail && isRole(detail.role)) {
+        setLiveUser(detail);
+      }
+    };
+    window.addEventListener("ecocycle:profile-updated", onUpdate);
+    return () =>
+      window.removeEventListener("ecocycle:profile-updated", onUpdate);
+  }, []);
+
+  const scopedLiveUser =
+    sessionUser?.id && liveUser?.id === sessionUser.id ? liveUser : null;
+
+  const role: Role | null = scopedLiveUser?.role
+    ? scopedLiveUser.role
+    : isRole(sessionUser?.role)
+      ? sessionUser.role
+      : null;
+
+  const user: LiveProfile | null =
+    scopedLiveUser ??
+    (sessionUser && role
+      ? {
+          id: sessionUser.id ?? "",
+          name: sessionUser.name ?? "Account",
+          email: sessionUser.email ?? "",
+          image: sessionUser.image ?? null,
+          role,
+        }
+      : null);
+
+  const dashboardHref = user ? ROLE_DASHBOARD_PATH[user.role] : "/dashboard";
 
   const handleLogout = async () => {
-    setMenuOpen(false);
+    setSigningOut(true);
     setMobileOpen(false);
     try {
       await authClient.signOut();
     } finally {
+      setLiveUser(null);
       clearCachedAccessToken();
+      setSigningOut(false);
       router.replace("/");
       router.refresh();
     }
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/92 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
       <nav
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-6"
+        className="mx-auto flex h-17 max-w-6xl items-center justify-between gap-4 px-5 sm:px-6"
         aria-label="Primary navigation"
       >
         <Link
           href="/"
-          className="inline-flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+          className="inline-flex shrink-0 items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] text-white">
-            <Recycle className="h-4 w-4" aria-hidden="true" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
+            <Recycle className="h-5 w-5" aria-hidden="true" />
           </span>
           EcoCycle
         </Link>
@@ -66,7 +133,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+                  "rounded-xl px-3.5 py-2 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
                   active
                     ? "bg-[var(--muted)] text-[var(--primary)]"
                     : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]/70 hover:text-[var(--foreground)]"
@@ -78,72 +145,23 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
+          <ThemeToggle />
           {isPending ? (
-            <div className="h-9 w-28 animate-pulse rounded-lg bg-[var(--muted)]" />
+            <div className="h-9 w-28 animate-pulse rounded-xl bg-[var(--muted)]" />
           ) : user ? (
             <>
               <Link
                 href={dashboardHref}
-                className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                className="inline-flex h-10 items-center rounded-xl px-3.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
               >
                 Dashboard
               </Link>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen((prev) => !prev)}
-                  aria-expanded={menuOpen}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-white px-3 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                >
-                  <span className="max-w-[120px] truncate">
-                    {user.name ?? "Account"}
-                  </span>
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-
-                {menuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--border)] bg-white p-2 shadow-lg">
-                    <div className="border-b border-[var(--border)] px-3 py-2">
-                      <p className="truncate text-sm font-medium text-[var(--foreground)]">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-xs text-[var(--muted-foreground)]">
-                        {user.email}
-                      </p>
-                      {role && (
-                        <p className="mt-1 text-xs font-medium text-[var(--primary)]">
-                          {ROLE_LABEL[role]}
-                        </p>
-                      )}
-                    </div>
-                    <Link
-                      href={
-                        role === "CUSTOMER"
-                          ? "/dashboard/profile"
-                          : role === "OPERATOR"
-                            ? "/operator/profile"
-                            : dashboardHref
-                      }
-                      onClick={() => setMenuOpen(false)}
-                      className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--muted)]"
-                    >
-                      <User className="h-4 w-4" aria-hidden="true" />
-                      {role === "CUSTOMER" || role === "OPERATOR"
-                        ? "Profile"
-                        : "Profile & Dashboard"}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--danger)] hover:bg-[var(--danger-surface)]"
-                    >
-                      <LogOut className="h-4 w-4" aria-hidden="true" />
-                      Sign out
-                    </button>
-                  </div>
-                )}
-              </div>
+              <ProfilePopover
+                user={user}
+                onSignOut={() => void handleLogout()}
+                signingOut={signingOut}
+              />
             </>
           ) : (
             <>
@@ -159,23 +177,28 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={mobileOpen}
-          className="rounded-lg p-2 text-[var(--foreground)] hover:bg-[var(--muted)] md:hidden"
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={
+              mobileOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            aria-expanded={mobileOpen}
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--foreground)] hover:bg-[var(--muted)]"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </nav>
 
       {mobileOpen && (
-        <div className="border-t border-[var(--border)] bg-white px-5 py-4 md:hidden">
+        <div className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 md:hidden">
           <div className="flex flex-col gap-1">
             {PUBLIC_LINKS.map((link) => {
               const active = pathname === link.href;
@@ -185,7 +208,7 @@ export function Navbar() {
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2.5 text-sm font-medium",
+                    "rounded-xl px-3.5 py-2.5 text-[15px] font-semibold",
                     active
                       ? "bg-[var(--muted)] text-[var(--primary)]"
                       : "text-[var(--foreground)] hover:bg-[var(--muted)]/60"
@@ -197,47 +220,47 @@ export function Navbar() {
             })}
           </div>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4">
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-[var(--border)] pt-4">
+            <ThemeToggle variant="row" />
             {user ? (
               <>
-                <div className="px-3 pb-1">
-                  <p className="truncate text-sm font-medium text-[var(--foreground)]">
-                    {user.name}
-                  </p>
-                  <p className="truncate text-xs text-[var(--muted-foreground)]">
-                    {user.email}
-                  </p>
+                <div className="flex items-center gap-3 rounded-xl bg-[var(--background)] p-3">
+                  <UserAvatar name={user.name} image={user.image} size="md" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-[var(--foreground)]">
+                      {user.name}
+                    </p>
+                    <p className="truncate text-xs text-[var(--muted-foreground)]">
+                      {user.email} &middot; {ROLE_LABEL[user.role]}
+                    </p>
+                  </div>
                 </div>
-                <Link
-                  href={dashboardHref}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <Button variant="outline" className="w-full justify-start">
-                    Dashboard
-                  </Button>
-                </Link>
-                {(role === "CUSTOMER" || role === "OPERATOR") && (
+                <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={
-                      role === "CUSTOMER"
-                        ? "/dashboard/profile"
-                        : "/operator/profile"
-                    }
+                    href={dashboardHref}
                     onClick={() => setMobileOpen(false)}
                   >
-                    <Button variant="ghost" className="w-full justify-start">
-                      <User className="h-4 w-4" aria-hidden="true" />
+                    <Button variant="outline" size="sm" className="w-full">
+                      Dashboard
+                    </Button>
+                  </Link>
+                  <Link
+                    href={getProfilePath(user.role)}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Button variant="outline" size="sm" className="w-full">
                       Profile
                     </Button>
                   </Link>
-                )}
+                </div>
                 <Button
                   variant="ghost"
-                  className="w-full justify-start text-[var(--danger)] hover:bg-[var(--danger-surface)]"
-                  onClick={handleLogout}
+                  size="sm"
+                  className="w-full justify-center text-[var(--danger)] hover:bg-[var(--danger-surface)]"
+                  onClick={() => void handleLogout()}
+                  disabled={signingOut}
                 >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Sign out
+                  {signingOut ? "Signing out..." : "Sign out"}
                 </Button>
               </>
             ) : (

@@ -83,8 +83,14 @@ function WasteCategoriesContent() {
     <main className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl space-y-4">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
+            Accepted materials
+          </p>
           <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--foreground)] sm:text-5xl">
-            Waste categories
+            Waste{" "}
+            <span className="font-serif-display font-normal italic text-[var(--primary)]">
+              categories
+            </span>
           </h1>
           <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
             Active categories fetched live from MongoDB. Inspect accepted items

@@ -63,13 +63,14 @@ export function AmbientLeaves({ className = "" }: { className?: string }) {
     };
 
     const draw = () => {
+      const isDark = document.documentElement.classList.contains("dark");
       ctx.clearRect(0, 0, width, height);
       for (const p of particles) {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle);
-        ctx.globalAlpha = p.opacity;
-        ctx.fillStyle = "#0c6b47";
+        ctx.globalAlpha = isDark ? p.opacity * 0.75 : p.opacity;
+        ctx.fillStyle = isDark ? "#2dd4bf" : "#0c6b47";
         ctx.beginPath();
         ctx.ellipse(0, 0, p.size, p.size * 0.46, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -148,10 +149,19 @@ export function AmbientLeaves({ className = "" }: { className?: string }) {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
+    const themeObserver = new MutationObserver(() => {
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
       stop();
       observer.disconnect();
       resizeObserver.disconnect();
+      themeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
