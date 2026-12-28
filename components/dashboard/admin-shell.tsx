@@ -1,0 +1,258 @@
+"use client";
+
+import {
+  Building2,
+  ClipboardList,
+  CreditCard,
+  FolderTree,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  MapPin,
+  Menu,
+  Recycle,
+  Users,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  ApiError,
+  apiFetch,
+  clearCachedAccessToken,
+} from "@/lib/api-client";
+import { authClient } from "@/lib/auth-client";
+import type { Role } from "@/lib/roles";
+import { cn } from "@/lib/utils";
+
+interface VerifiedAdmin {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+const ADMIN_NAV_ITEMS = [
+  { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
+  {
+    href: "/admin/requests",
+    label: "Collection requests",
+    icon: ClipboardList,
+  },
+  {
+    href: "/admin/payments",
+    label: "Payments",
+    icon: CreditCard,
+  },
+  { href: "/admin/categories", label: "Waste categories", icon: FolderTree },
+  { href: "/admin/operators", label: "Operators", icon: Users },
+  { href: "/admin/areas", label: "Service areas", icon: MapPin },
+  {
+    href: "/admin/recycling-centers",
+    label: "Recycling centers",
+    icon: Building2,
+  },
+];
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [admin, setAdmin] = useState<VerifiedAdmin | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [disabledMessage, setDisabledMessage] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ user: VerifiedAdmin }>("/api/v1/auth/me")
+      .then((res) => {
+        if (!active) return;
+        if (res.user.role !== "ADMIN") {
+          router.replace("/forbidden");
+          return;
+        }
+        setAdmin(res.user);
+        setLoading(false);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (error instanceof ApiError && error.code === "ACCOUNT_DISABLED") {
+          setDisabledMessage(error.message);
+          setLoading(false);
+          return;
+        }
+        clearCachedAccessToken();
+        router.replace(`/login?redirect=${encodeURIComponent(pathname || "/admin/dashboard")}`);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [pathname, router]);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+    } finally {
+      clearCachedAccessToken();
+      router.replace("/login");
+      router.refresh();
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-6">
+        <div className="flex items-center gap-3 text-sm text-[var(--muted-foreground)]">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Verifying Admin access...
+        </div>
+      </div>
+    );
+  }
+
+  if (disabledMessage) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[var(--background)] px-6">
+        <Card className="w-full max-w-md space-y-4 p-8">
+          <h1 className="text-xl font-semibold text-[var(--danger)]">
+            Account disabled
+          </h1>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {disabledMessage}
+          </p>
+          <Button onClick={handleSignOut} disabled={signingOut}>
+            Sign out
+          </Button>
+        </Card>
+      </main>
+    );
+  }
+
+  if (!admin) return null;
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col justify-between bg-[#0e3f2d] px-4 py-6 text-[#e8f2ec]">
+      <div className="space-y-8">
+        <div className="flex items-center justify-between px-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-white"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
+              <Recycle className="h-4 w-4" aria-hidden="true" />
+            </span>
+            EcoCycle
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation menu"
+            className="rounded-lg p-1 text-white/80 hover:bg-white/10 lg:hidden"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className="space-y-1" aria-label="Admin navigation">
+          {ADMIN_NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/admin/dashboard"
+                ? pathname === item.href
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
+                  active
+                    ? "bg-white/15 text-white"
+                    : "text-[#c4dbd0] hover:bg-white/10 hover:text-white"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="space-y-3 border-t border-white/15 pt-4">
+        <div className="px-2">
+          <p className="truncate text-sm font-medium text-white">{admin.name}</p>
+          <p className="truncate text-xs text-[#a8c8b7]">{admin.email}</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#e8f2ec] hover:bg-white/10 disabled:opacity-60"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          {signingOut ? "Signing out..." : "Sign out"}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--background)] lg:flex">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:block lg:w-64">
+        {sidebarContent}
+      </aside>
+
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin navigation"
+        >
+          <div
+            className="fixed inset-0 bg-[#0d1d15]/50"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative z-10 h-full w-64">{sidebarContent}</div>
+        </div>
+      )}
+
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border)] bg-white/95 px-4 backdrop-blur lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            className="rounded-lg p-2 text-[var(--foreground)] hover:bg-[var(--muted)]"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <span className="text-sm font-semibold text-[var(--foreground)]">
+            EcoCycle Admin
+          </span>
+          <NotificationBell />
+        </header>
+
+        <header className="sticky top-0 z-20 hidden h-14 items-center justify-between border-b border-[var(--border)] bg-white/95 px-8 backdrop-blur lg:flex">
+          <span className="text-xs font-medium text-[var(--muted-foreground)]">
+            Admin Portal
+          </span>
+          <NotificationBell />
+        </header>
+
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

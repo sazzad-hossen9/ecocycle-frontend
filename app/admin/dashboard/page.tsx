@@ -1,15 +1,9 @@
-import { RoleGuardPlaceholder } from "@/components/auth/role-guard";
+import { AdminOverviewClient } from "@/components/dashboard/admin-overview-client";
 
 export const metadata = {
-  title: "Admin Dashboard — EcoCycle",
+  title: "Admin Overview — EcoCycle",
 };
 
-export default function AdminDashboardPlaceholderPage() {
-  return (
-    <RoleGuardPlaceholder
-      allowedRoles={["ADMIN"]}
-      title="Admin authentication verified"
-      subtitle="You are signed in and authorized for the Admin route. Category, Operator, area, request, and analytics management will be added in later phases."
-    />
-  );
+export default function AdminDashboardPage() {
+  return <AdminOverviewClient />;
 }

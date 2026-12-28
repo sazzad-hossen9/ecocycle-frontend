@@ -120,6 +120,13 @@ export async function apiFetch<T>(
   let token: string | null = null;
   if (!skipAuth) {
     token = await getAccessToken(false);
+    if (!token) {
+      throw new ApiError(
+        401,
+        "UNAUTHENTICATED",
+        "Sign in required to access this resource."
+      );
+    }
   }
 
   let response = await doRequest(token);
