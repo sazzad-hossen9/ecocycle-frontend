@@ -159,6 +159,33 @@
   background-color: rgba(16, 25, 21, 0.92);
 }
 
+@keyframes eco-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eco-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.02);
+  }
+}
+
+.animate-eco-orbit {
+  animation: eco-orbit 38s linear infinite;
+}
+
+.animate-eco-drift {
+  animation: eco-drift 9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -166,5 +193,9 @@
   html,
   body {
     transition: none;
+  }
+  .animate-eco-orbit,
+  .animate-eco-drift {
+    animation: none;
   }
 }

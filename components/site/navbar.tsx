@@ -1,9 +1,11 @@
 "use client";
 
-import { Menu, Recycle, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { EcoCycleLogo } from "@/components/shared/ecocycle-logo";
 import {
   getProfilePath,
   ProfilePopover,
@@ -34,6 +36,7 @@ interface LiveProfile {
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const { data: session, isPending } = authClient.useSession();
   const [liveUser, setLiveUser] = useState<LiveProfile | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,15 +120,13 @@ export function Navbar() {
       >
         <Link
           href="/"
-          className="inline-flex shrink-0 items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+          aria-label="EcoCycle Home"
+          className="inline-flex shrink-0 items-center rounded-xl transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
-            <Recycle className="h-5 w-5" aria-hidden="true" />
-          </span>
-          EcoCycle
+          <EcoCycleLogo size="md" />
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 rounded-full border border-[var(--border)]/70 bg-[var(--background)]/75 p-1 md:flex">
           {PUBLIC_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -133,13 +134,24 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-xl px-3.5 py-2 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+                  "relative rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
                   active
-                    ? "bg-[var(--muted)] text-[var(--primary)]"
-                    : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]/70 hover:text-[var(--foreground)]"
+                    ? "text-[var(--primary)]"
+                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 )}
               >
-                {link.label}
+                {active && (
+                  <motion.span
+                    layoutId="navbar-active-pill"
+                    transition={{
+                      type: "spring",
+                      stiffness: prefersReduced ? 999 : 420,
+                      damping: 34,
+                    }}
+                    className="absolute inset-0 rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             );
           })}
@@ -197,8 +209,16 @@ export function Navbar() {
         </div>
       </nav>
 
+      <AnimatePresence initial={false}>
       {mobileOpen && (
-        <div className="border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 md:hidden">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+          transition={{ duration: prefersReduced ? 0 : 0.22, ease: "easeOut" }}
+          className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] px-5 md:hidden"
+        >
+          <div className="py-4">
           <div className="flex flex-col gap-1">
             {PUBLIC_LINKS.map((link) => {
               const active = pathname === link.href;
@@ -276,8 +296,10 @@ export function Navbar() {
               </div>
             )}
           </div>
-        </div>
+          </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </header>
   );
 }

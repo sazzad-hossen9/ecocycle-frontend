@@ -1,10 +1,12 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { CatalogEmptyState } from "@/components/site/catalog-empty-state";
 import {
   CategoryDetailModal,
   usePickupHref,
@@ -16,6 +18,7 @@ import { publicCatalogApi, type PublicCategory } from "@/lib/api/public";
 function WasteCategoriesContent() {
   const searchParams = useSearchParams();
   const pickupHref = usePickupHref();
+  const prefersReduced = useReducedMotion();
   const [categories, setCategories] = useState<PublicCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -131,24 +134,34 @@ function WasteCategoriesContent() {
             </Button>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-white px-6 py-16 text-center">
-            <p className="text-base font-medium text-[var(--foreground)]">
-              {categories.length === 0
+          <CatalogEmptyState
+            title={
+              categories.length === 0
                 ? "No active waste categories available yet"
-                : "No categories match your search"}
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--muted-foreground)]">
-              {categories.length === 0
-                ? "Active categories created in the Admin Dashboard appear here automatically."
-                : "Try a different keyword or clear the search box."}
-            </p>
-          </div>
+                : "No categories match your search"
+            }
+            description={
+              categories.length === 0
+                ? "Active categories created in the Admin Dashboard appear here automatically. Ask EcoCycle AI about preparing recyclables in the meantime."
+                : `We couldn't find any active category matching "${query.trim()}". Try a simpler material name like plastic, paper, glass, or metal.`
+            }
+            isFiltered={categories.length > 0 && query.trim().length > 0}
+            onClearSearch={() => setQuery("")}
+          />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((cat) => (
-              <article
+            {filtered.map((cat, index) => (
+              <motion.article
                 key={cat.id}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white"
+                initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={prefersReduced ? undefined : { y: -5 }}
+                transition={{
+                  duration: 0.32,
+                  delay: prefersReduced ? 0 : Math.min(index * 0.04, 0.25),
+                  ease: "easeOut",
+                }}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--primary)] hover:shadow-[0_18px_36px_-22px_rgba(12,107,71,0.32)]"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--muted)]">
                   <Image
@@ -156,19 +169,17 @@ function WasteCategoriesContent() {
                     alt={cat.name}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                   />
+                  <span className="absolute right-3 top-3 rounded-full bg-[var(--surface)]/92 px-3 py-1 text-xs font-bold tabular-nums text-[var(--primary)] shadow-sm backdrop-blur-sm">
+                    BDT {cat.pricePerKgBdt}/kg
+                  </span>
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-5 p-6">
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-lg font-semibold text-[var(--foreground)]">
-                        {cat.name}
-                      </h2>
-                      <span className="shrink-0 text-xs font-semibold tabular-nums text-[var(--primary)]">
-                        BDT {cat.pricePerKgBdt}/kg
-                      </span>
-                    </div>
+                    <h2 className="text-lg font-bold text-[var(--foreground)]">
+                      {cat.name}
+                    </h2>
                     <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                       {cat.description}
                     </p>
@@ -176,7 +187,7 @@ function WasteCategoriesContent() {
                       {cat.acceptedExamples.slice(0, 4).map((ex) => (
                         <span
                           key={ex}
-                          className="rounded-full bg-[var(--muted)] px-2.5 py-0.5 text-xs text-[var(--foreground)]"
+                          className="rounded-full bg-[var(--muted)] px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)]"
                         >
                           {ex}
                         </span>
@@ -192,11 +203,13 @@ function WasteCategoriesContent() {
                       Details
                     </Button>
                     <Link href={pickupHref}>
-                      <Button size="sm">Request Pickup</Button>
+                      <Button variant="secondary" size="sm">
+                        Request Pickup
+                      </Button>
                     </Link>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         )}

@@ -1,8 +1,9 @@
 "use client";
 
-import { Mail, MapPin, Phone, Recycle } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { EcoCycleLogo } from "@/components/shared/ecocycle-logo";
 import { XLogo } from "@/components/shared/x-logo";
 import { publicCatalogApi, type PublicCategory } from "@/lib/api/public";
 
@@ -59,12 +60,10 @@ export function Footer() {
         <div className="space-y-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-white"
+            aria-label="EcoCycle Home"
+            className="inline-flex items-center transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
-              <Recycle className="h-5 w-5" aria-hidden="true" />
-            </span>
-            EcoCycle
+            <EcoCycleLogo size="md" tone="light" />
           </Link>
           <p className="max-w-xs text-[15px] leading-relaxed text-[#bad3c5]">
             Smart waste collection and recycling platform connecting households

@@ -10,7 +10,6 @@ import {
   LogOut,
   MapPin,
   Menu,
-  Recycle,
   UserCircle2,
   Users,
   X,
@@ -19,6 +18,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
+import { EcoCycleLogo } from "@/components/shared/ecocycle-logo";
 import {
   ProfilePopover,
   UserAvatar,
@@ -165,12 +165,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between px-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
+            aria-label="EcoCycle Home"
+            className="inline-flex items-center"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#22c55e]/20 text-[#4ade80]">
-              <Recycle className="h-4 w-4" aria-hidden="true" />
-            </span>
-            EcoCycle
+            <EcoCycleLogo size="sm" tone="light" />
           </Link>
           <button
             type="button"

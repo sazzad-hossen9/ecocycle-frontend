@@ -18,6 +18,14 @@ export interface PublicArea {
   description: string;
 }
 
+export interface PublicRecyclingCenter {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  acceptedCategoryIds: string[];
+}
+
 export interface ChatMessage {
   role: "user" | "model";
   content: string;
@@ -32,6 +40,13 @@ export const publicCatalogApi = {
     apiFetch<{ data: PublicArea[] }>("/api/v1/areas/public", {
       skipAuth: true,
     }),
+  getRecyclingCenters: () =>
+    apiFetch<{ data: PublicRecyclingCenter[] }>(
+      "/api/v1/recycling-centers/public",
+      {
+        skipAuth: true,
+      }
+    ),
   getAiStatus: () =>
     apiFetch<{ configured: boolean }>("/api/v1/ai/status", {
       skipAuth: true,

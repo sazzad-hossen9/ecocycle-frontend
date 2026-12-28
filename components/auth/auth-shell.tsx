@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Recycle } from "lucide-react";
 import type { ReactNode } from "react";
+import { EcoCycleLogo } from "@/components/shared/ecocycle-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 interface AuthShellProps {
@@ -25,12 +25,9 @@ export function AuthShell({
         />
         <Link
           href="/"
-          className="relative inline-flex w-fit items-center gap-2.5 text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          className="relative inline-flex w-fit items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#22c55e]/20 text-[#4ade80]">
-            <Recycle className="h-5 w-5" aria-hidden="true" />
-          </span>
-          EcoCycle
+          <EcoCycleLogo size="md" tone="light" />
         </Link>
 
         <div className="relative max-w-sm space-y-5">
@@ -57,14 +54,8 @@ export function AuthShell({
           <ThemeToggle />
         </div>
         <div className="mb-8 flex w-full max-w-md items-center justify-between lg:hidden">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-base font-bold text-[var(--foreground)]"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
-              <Recycle className="h-4 w-4" aria-hidden="true" />
-            </span>
-            EcoCycle
+          <Link href="/" className="inline-flex items-center">
+            <EcoCycleLogo size="sm" />
           </Link>
           <ThemeToggle />
         </div>

@@ -47,8 +47,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Motion (`framer-motion`)** for `CountUp` counters, `layoutId` tab indicators, modals, `ProfilePopover`, `ThemeToggle`, and restrained `whileInView` reveals.
 - Always honor `prefers-reduced-motion`, pause ambient canvases (`AmbientLeaves`, `AwarenessCanvas`) when offscreen/hidden, and redraw them on theme class change via `MutationObserver`.
 
+### Brand Identity & Strict Data Honesty Rules
+- **Bespoke Logo:** Use `<EcoCycleLogo />` / `<EcoCycleMark />` from `components/shared/ecocycle-logo.tsx` (paired with `app/icon.svg` favicon) across Navbar, Footer, AuthShell, all 3 dashboard shells, and `IntroPreloader` — never fall back to a generic Lucide icon as the primary logo.
+- **No Fake Stats or Reviews:** Homepage statistics (`#platform-metrics`) and hero rate/center badges MUST come exclusively from live MongoDB public endpoints (`/api/v1/categories/public`, `/api/v1/areas/public`, `/api/v1/recycling-centers/public`). Never hardcode fallback counts or fabricated ratings (e.g., `4.9★`).
+- **Illustrative Scenarios Only:** `PublicReviews` MUST clearly disclose `"Illustrative preview — live reviews coming soon"` and never label illustrative scenarios as `"Verified Customer"` or display fake aggregate ratings.
+
 ### High-Trust Homepage & Account UX
-- Homepage `/` alternates surfaces cleanly across Hero (dual-font `<h1>`, Warm Amber CTA, `HeroMedia` overlap cards, live trust strip), Categories, Why EcoCycle, How It Works, Awareness, Quick Sorting Guide (`layoutId`), **`PublicReviews`** (average rating + featured review + 5 Dhaka reviews), Coverage/AI Spotlight, and a dark forest-green Final CTA band right before the Footer.
+- Homepage `/` alternates surfaces cleanly across Hero (dual-font `<h1>`, Warm Amber CTA, orbital eco SVG backdrop, `HeroMedia` live overlap cards, live DB trust strip), Categories, Why EcoCycle, 5-step GSAP Timeline (`HowItWorksScroll`), Awareness, Quick Sorting Guide (`layoutId`), **`PublicReviews`** (honest illustrative scenarios), Coverage + Partner Centers + AI Spotlight, and a dark forest-green Final CTA band right before the Footer.
+- **`CatalogEmptyState`:** Reusable illustrated empty/filter-empty state for `/services` and `/waste-categories`.
 - **`ProfilePopover` & `ProfileEditor`:** Accessible popover in Navbar & all 3 dashboard headers (avatar/initials, name, email, role badge, Dashboard, Profile, Notifications, inline Light/Dark toggle, Sign out). Real Cloudinary circular avatar upload (`POST /api/v1/uploads/image` `folder: "profiles"` + `PATCH /api/v1/users/me`) on `/dashboard/profile`, `/operator/profile`, and `/admin/profile`, synced live via `ecocycle:profile-updated`.
 
 ### Photography Asset Standard

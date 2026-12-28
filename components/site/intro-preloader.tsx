@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Recycle } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { EcoCycleMark } from "@/components/shared/ecocycle-logo";
 
 const STORAGE_KEY = "ecocycle_intro_seen";
 const emptySubscribe = () => () => undefined;
@@ -69,16 +69,19 @@ export function IntroPreloader() {
             transition={{ duration: 0.42, ease: "easeOut" }}
             className="flex flex-col items-center gap-5"
           >
-            <motion.span
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1.4, ease: "easeInOut" }}
-              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0c6b47] text-white shadow-[0_0_40px_rgba(34,197,94,0.35)]"
+            <motion.div
+              animate={{ rotate: [0, 8, -4, 0], scale: [1, 1.05, 1] }}
+              transition={{ duration: 1.15, ease: "easeInOut" }}
+              className="rounded-2xl shadow-[0_0_48px_rgba(34,197,94,0.35)]"
             >
-              <Recycle className="h-8 w-8" />
-            </motion.span>
+              <EcoCycleMark className="h-18 w-18" />
+            </motion.div>
             <div className="text-center">
-              <p className="text-2xl font-extrabold tracking-tight text-white">
-                Eco<span className="font-serif-display font-normal italic text-[#f59e0b]">Cycle</span>
+              <p className="text-3xl font-extrabold tracking-tight text-white">
+                Eco
+                <span className="font-serif-display font-normal italic text-[#4ade80]">
+                  Cycle
+                </span>
               </p>
               <p className="mt-1 text-xs font-medium uppercase tracking-[0.22em] text-[#9cb2a6]">
                 Smart Waste &amp; Recycling

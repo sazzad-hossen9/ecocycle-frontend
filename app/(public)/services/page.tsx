@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CatalogEmptyState } from "@/components/site/catalog-empty-state";
 import { usePickupHref } from "@/components/site/category-detail-modal";
 import { Button } from "@/components/ui/button";
 import { publicCatalogApi, type PublicCategory } from "@/lib/api/public";
@@ -93,15 +94,10 @@ export default function ServicesPage() {
             </Button>
           </div>
         ) : services.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
-            <p className="text-base font-medium text-[var(--foreground)]">
-              No active collection services published yet
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--muted-foreground)]">
-              Services appear here automatically as soon as active waste
-              categories are added from the Admin Dashboard.
-            </p>
-          </div>
+          <CatalogEmptyState
+            title="No active collection services published yet"
+            description="Services appear here automatically as soon as active waste categories are published in the Admin Dashboard. Ask EcoCycle AI anytime about general sorting guidelines."
+          />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => (
@@ -114,8 +110,8 @@ export default function ServicesPage() {
                   delay: prefersReduced ? 0 : Math.min(index * 0.05, 0.35),
                   ease: "easeOut",
                 }}
-                whileHover={prefersReduced ? undefined : { y: -3 }}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(17,33,25,0.03)] transition-colors hover:border-[var(--primary)]"
+                whileHover={prefersReduced ? undefined : { y: -5 }}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(17,33,25,0.03)] transition-colors hover:border-[var(--primary)] hover:shadow-[0_18px_36px_-22px_rgba(12,107,71,0.32)]"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--muted)]">
                   <Image
@@ -123,7 +119,7 @@ export default function ServicesPage() {
                     alt={service.name}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                   />
                   <span className="absolute right-3 top-3 rounded-full bg-[var(--surface)]/92 px-3 py-1 text-xs font-bold tabular-nums text-[var(--primary)] shadow-sm backdrop-blur-sm">
                     BDT {service.pricePerKgBdt}/kg

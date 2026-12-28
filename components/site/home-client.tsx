@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
+  Building2,
   MapPin,
   Scale,
   ShieldCheck,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AmbientLeaves } from "@/components/site/ambient-leaves";
 import { AwarenessCanvas } from "@/components/site/awareness-canvas";
 import {
@@ -30,6 +31,7 @@ import {
   publicCatalogApi,
   type PublicArea,
   type PublicCategory,
+  type PublicRecyclingCenter,
 } from "@/lib/api/public";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -113,15 +115,20 @@ const PREP_GUIDES = [
 ] as const;
 
 export function HomeClient() {
+  const pageRef = useRef<HTMLElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
   const pickupHref = usePickupHref();
   const prefersReduced = useReducedMotion();
 
   const [categories, setCategories] = useState<PublicCategory[]>([]);
   const [areas, setAreas] = useState<PublicArea[]>([]);
+  const [centers, setCenters] = useState<PublicRecyclingCenter[]>([]);
   const [catLoading, setCatLoading] = useState(true);
   const [catError, setCatError] = useState<string | null>(null);
   const [areaLoading, setAreaLoading] = useState(true);
+  const [areaError, setAreaError] = useState(false);
+  const [centerLoading, setCenterLoading] = useState(true);
+  const [centerError, setCenterError] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<PublicCategory | null>(null);
   const [activePrepId, setActivePrepId] =
@@ -169,10 +176,28 @@ export function HomeClient() {
         if (active) setAreas(res.data);
       })
       .catch(() => {
-        if (active) setAreas([]);
+        if (active) {
+          setAreas([]);
+          setAreaError(true);
+        }
       })
       .finally(() => {
         if (active) setAreaLoading(false);
+      });
+
+    publicCatalogApi
+      .getRecyclingCenters()
+      .then((res) => {
+        if (active) setCenters(res.data);
+      })
+      .catch(() => {
+        if (active) {
+          setCenters([]);
+          setCenterError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setCenterLoading(false);
       });
 
     return () => {
@@ -181,38 +206,74 @@ export function HomeClient() {
   }, []);
 
   useEffect(() => {
-    if (!catLoading && !areaLoading) {
+    if (!catLoading && !areaLoading && !centerLoading) {
       ScrollTrigger.refresh();
     }
-  }, [catLoading, areaLoading, categories.length]);
+  }, [catLoading, areaLoading, centerLoading, categories.length]);
 
   useEffect(() => {
     const hero = heroRef.current;
-    if (!hero) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const page = pageRef.current;
+    if (!hero || !page) return;
+
+    const mm = gsap.matchMedia();
 
     const ctx = gsap.context(() => {
-      gsap.from("[data-hero-anim]", {
-        y: 26,
-        autoAlpha: 0,
-        duration: 0.72,
-        ease: "power3.out",
-        stagger: 0.08,
-        delay: 0.08,
-      });
-    }, hero);
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-hero-anim]", {
+          y: 26,
+          autoAlpha: 0,
+          duration: 0.72,
+          ease: "power3.out",
+          stagger: 0.08,
+          delay: 0.08,
+        });
 
-    return () => ctx.revert();
+        gsap.utils.toArray<HTMLElement>("[data-scroll-reveal]").forEach((el) => {
+          gsap.from(el, {
+            y: 24,
+            autoAlpha: 0,
+            duration: 0.62,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+              once: true,
+            },
+          });
+        });
+      });
+    }, page);
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, []);
+
+  const minRateMinor = useMemo(() => {
+    if (categories.length === 0) return null;
+    return categories.reduce(
+      (min, cat) => (cat.pricePerKgMinor < min ? cat.pricePerKgMinor : min),
+      categories[0]!.pricePerKgMinor
+    );
+  }, [categories]);
+
+  const minRateBdt = useMemo(() => {
+    if (minRateMinor === null) return null;
+    const whole = minRateMinor % 100 === 0;
+    return whole
+      ? String(minRateMinor / 100)
+      : (minRateMinor / 100).toFixed(2);
+  }, [minRateMinor]);
 
   const activePrep =
     PREP_GUIDES.find((g) => g.id === activePrepId) ?? PREP_GUIDES[0];
 
-  const areaCount = areas.length > 0 ? areas.length : 5;
-  const categoryCount = categories.length > 0 ? categories.length : 10;
+  const statsReady = !catLoading && !areaLoading && !centerLoading;
 
   return (
-    <main className="overflow-x-clip">
+    <main ref={pageRef} className="overflow-x-clip">
       <IntroPreloader />
 
       {/* Section 1: Dual-Font & Dual-Color Editorial Hero */}
@@ -234,10 +295,10 @@ export function HomeClient() {
 
               <h1
                 data-hero-anim
-                className="text-[2.65rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--foreground)] sm:text-[3.5rem] lg:text-[4.25rem]"
+                className="text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--foreground)] sm:text-[3.45rem] lg:text-[4.1rem]"
               >
                 Scheduled waste pickup{" "}
-                <span className="font-serif-display block font-normal italic tracking-[-0.01em] text-[var(--primary)] sm:inline">
+                <span className="font-serif-display block font-normal italic tracking-[-0.01em] text-[var(--primary)]">
                   for cleaner cities.
                 </span>
               </h1>
@@ -267,47 +328,92 @@ export function HomeClient() {
             </div>
 
             <div data-hero-anim className="lg:col-span-6 lg:pb-6">
-              <HeroMedia />
+              <HeroMedia
+                minRateBdt={minRateBdt}
+                centersCount={centerError || centerLoading ? null : centers.length}
+              />
             </div>
           </div>
 
-          {/* Trust & Live Coverage Strip */}
+          {/* Live Platform Statistics Strip — real MongoDB data only */}
           <div
             data-hero-anim
-            className="mt-14 grid grid-cols-2 gap-4 rounded-2xl border border-[var(--border)] bg-[var(--background)]/85 p-5 backdrop-blur-sm sm:grid-cols-4 sm:gap-6 sm:p-6"
+            id="platform-metrics"
+            aria-label="Live EcoCycle catalog statistics"
+            className="mt-14 rounded-2xl border border-[var(--border)] bg-[var(--background)]/88 p-5 backdrop-blur-sm sm:p-6"
           >
-            <div className="space-y-0.5">
-              <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)] sm:text-3xl">
-                <CountUp target={areaCount} />
-              </p>
-              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                Active Dhaka zones
-              </p>
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 sm:gap-6">
+              <div className="space-y-1">
+                <p className="text-2xl font-extrabold tabular-nums text-[var(--primary)] sm:text-3xl">
+                  {areaLoading ? (
+                    <span className="inline-block h-8 w-12 animate-pulse rounded-lg bg-[var(--muted)]" />
+                  ) : areaError ? (
+                    "—"
+                  ) : (
+                    <CountUp target={areas.length} />
+                  )}
+                </p>
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Active Dhaka zones
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-2xl font-extrabold tabular-nums text-[var(--accent)] sm:text-3xl">
+                  {catLoading ? (
+                    <span className="inline-block h-8 w-12 animate-pulse rounded-lg bg-[var(--muted)]" />
+                  ) : catError ? (
+                    "—"
+                  ) : (
+                    <CountUp target={categories.length} />
+                  )}
+                </p>
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Active waste categories
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-2xl font-extrabold tabular-nums text-[var(--foreground)] sm:text-3xl">
+                  {centerLoading ? (
+                    <span className="inline-block h-8 w-12 animate-pulse rounded-lg bg-[var(--muted)]" />
+                  ) : centerError ? (
+                    "—"
+                  ) : (
+                    <CountUp target={centers.length} />
+                  )}
+                </p>
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Partner recycling centers
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-2xl font-extrabold tabular-nums text-[var(--secondary)] sm:text-3xl">
+                  {catLoading ? (
+                    <span className="inline-block h-8 w-20 animate-pulse rounded-lg bg-[var(--muted)]" />
+                  ) : minRateMinor !== null ? (
+                    <CountUp
+                      prefix="৳"
+                      target={minRateMinor / 100}
+                      decimals={minRateMinor % 100 === 0 ? 0 : 2}
+                      suffix="/kg"
+                    />
+                  ) : (
+                    "—"
+                  )}
+                </p>
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Starting published rate
+                </p>
+              </div>
             </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-extrabold tabular-nums text-[var(--accent)] sm:text-3xl">
-                <CountUp target={categoryCount} />
+            {statsReady && (
+              <p className="mt-4 border-t border-[var(--border)]/80 pt-3 text-[11px] font-medium text-[var(--muted-foreground)]">
+                Live catalog counts loaded directly from EcoCycle&rsquo;s active
+                database records.
               </p>
-              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                Waste categories
-              </p>
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-extrabold tabular-nums text-[var(--secondary)] sm:text-3xl">
-                <CountUp target={4.9} decimals={1} suffix="★" />
-              </p>
-              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                Avg customer rating
-              </p>
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-extrabold tabular-nums text-[var(--foreground)] sm:text-3xl">
-                <CountUp target={100} suffix="%" />
-              </p>
-              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                SSLCommerz verified
-              </p>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -315,7 +421,10 @@ export function HomeClient() {
       {/* Section 2: Dynamic Waste Categories (Background Surface) */}
       <section className="bg-[var(--background)]">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div
+            data-scroll-reveal
+            className="flex flex-wrap items-end justify-between gap-6"
+          >
             <div className="max-w-2xl space-y-3">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
                 Live pricing catalog
@@ -330,10 +439,13 @@ export function HomeClient() {
             </div>
             <Link
               href="/waste-categories"
-              className="inline-flex items-center gap-1.5 text-base font-semibold text-[var(--primary)] underline-offset-4 hover:underline"
+              className="group inline-flex items-center gap-1.5 text-base font-semibold text-[var(--primary)] underline-offset-4 hover:underline"
             >
               View all categories
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
@@ -371,13 +483,14 @@ export function HomeClient() {
                     key={cat.id}
                     initial={prefersReduced ? false : { opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={prefersReduced ? undefined : { y: -5 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{
-                      duration: 0.38,
+                      duration: 0.36,
                       delay: prefersReduced ? 0 : Math.min(idx * 0.05, 0.2),
                       ease: "easeOut",
                     }}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[0_18px_36px_-22px_rgba(12,107,71,0.35)]"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--primary)] hover:shadow-[0_18px_36px_-22px_rgba(12,107,71,0.35)]"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--muted)]">
                       <Image
@@ -420,7 +533,7 @@ export function HomeClient() {
       {/* Section 3: Why Choose Us (Warm Ivory / Dark Charcoal-Green Alt Surface) */}
       <section className="border-y border-[var(--border)] bg-[var(--surface-alt)]">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
-          <div className="max-w-2xl space-y-3">
+          <div data-scroll-reveal className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--secondary-ink)]">
               Why EcoCycle
             </p>
@@ -441,13 +554,14 @@ export function HomeClient() {
                   key={item.title}
                   initial={prefersReduced ? false : { opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={prefersReduced ? undefined : { y: -4 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{
-                    duration: 0.38,
+                    duration: 0.36,
                     delay: prefersReduced ? 0 : idx * 0.06,
                     ease: "easeOut",
                   }}
-                  className="flex h-full flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 transition-transform duration-200 hover:-translate-y-1"
+                  className="flex h-full flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 transition-colors hover:border-[var(--primary)]/50"
                 >
                   <span
                     className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${item.tint}`}
@@ -467,7 +581,7 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Section 4: How It Works (GSAP ScrollTrigger sticky story) */}
+      {/* Section 4: How It Works (GSAP ScrollTrigger 5-step animated timeline) */}
       <div className="bg-[var(--background)]">
         <HowItWorksScroll />
       </div>
@@ -477,7 +591,7 @@ export function HomeClient() {
         <AwarenessCanvas />
         <div className="relative z-10 mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-5 lg:col-span-5">
+            <div data-scroll-reveal className="space-y-5 lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
                 Sorting habits
               </p>
@@ -514,12 +628,13 @@ export function HomeClient() {
                   key={tip.title}
                   initial={prefersReduced ? false : { opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={prefersReduced ? undefined : { y: -3 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{
                     duration: 0.35,
                     delay: prefersReduced ? 0 : idx * 0.05,
                   }}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]/50"
                 >
                   <h3 className="text-lg font-bold text-[var(--foreground)]">
                     {tip.title}
@@ -537,7 +652,7 @@ export function HomeClient() {
       {/* Section 6A: Interactive Waste Prep Guide with layoutId Tab Indicator */}
       <section className="bg-[var(--background)]">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 lg:py-28">
-          <div className="max-w-2xl space-y-3">
+          <div data-scroll-reveal className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
               Prep checklist
             </p>
@@ -575,7 +690,7 @@ export function HomeClient() {
                       layoutId="active-prep-pill"
                       transition={{
                         type: "spring",
-                        stiffness: 420,
+                        stiffness: prefersReduced ? 999 : 420,
                         damping: 32,
                       }}
                       className="absolute inset-0 rounded-full bg-[var(--primary)]"
@@ -594,7 +709,7 @@ export function HomeClient() {
                 initial={prefersReduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: prefersReduced ? 0 : 0.2 }}
                 className="grid gap-8 md:grid-cols-12"
               >
                 <div className="space-y-2.5 md:col-span-5">
@@ -621,14 +736,17 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Section 6B: Testimonials & Customer Reviews */}
+      {/* Section 6B: Honest Illustrative Community Scenarios */}
       <PublicReviews />
 
-      {/* Section 7: Active Service Areas & AI Assistant Spotlight */}
+      {/* Section 7: Active Service Areas, Partner Centers & AI Spotlight */}
       <section className="bg-[var(--background)]">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
           <div className="grid gap-7 lg:grid-cols-12">
-            <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10 lg:col-span-7">
+            <div
+              data-scroll-reveal
+              className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10 lg:col-span-7"
+            >
               <div className="flex items-center gap-3 text-[var(--accent)]">
                 <MapPin className="h-6 w-6" aria-hidden="true" />
                 <h2 className="text-2xl font-bold text-[var(--foreground)]">
@@ -636,8 +754,8 @@ export function HomeClient() {
                 </h2>
               </div>
               <p className="mt-2.5 text-base leading-relaxed text-[var(--muted-foreground)]">
-                Neighborhoods currently accepting doorstep waste collection
-                requests.
+                Neighborhoods and partner recycling centers currently active in
+                EcoCycle.
               </p>
               <div className="mt-7">
                 {areaLoading ? (
@@ -660,9 +778,39 @@ export function HomeClient() {
                   </div>
                 )}
               </div>
+
+              {!centerLoading && centers.length > 0 && (
+                <div className="mt-7 border-t border-[var(--border)] pt-6">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                    <Building2
+                      className="h-4 w-4 text-[var(--primary)]"
+                      aria-hidden="true"
+                    />
+                    Partner sorting centers
+                  </div>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {centers.map((center) => (
+                      <div
+                        key={center.id}
+                        className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3"
+                      >
+                        <p className="text-sm font-bold text-[var(--foreground)]">
+                          {center.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                          {center.address}, {center.city}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-col justify-between gap-7 rounded-3xl border border-[#1d4b37] bg-[#0b3324] p-8 text-white sm:p-10 lg:col-span-5">
+            <div
+              data-scroll-reveal
+              className="flex flex-col justify-between gap-7 rounded-3xl border border-[#1d4b37] bg-[#0b3324] p-8 text-white sm:p-10 lg:col-span-5"
+            >
               <div className="space-y-4">
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#22c55e]/20 text-[#4ade80]">
                   <Sparkles className="h-6 w-6" aria-hidden="true" />
@@ -696,7 +844,10 @@ export function HomeClient() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_15%_50%,rgba(34,197,94,0.16),transparent_65%),radial-gradient(45%_70%_at_85%_40%,rgba(245,158,11,0.14),transparent_65%)]"
         />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-20 sm:px-6 lg:flex-row lg:items-center lg:py-24">
+        <div
+          data-scroll-reveal
+          className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-20 sm:px-6 lg:flex-row lg:items-center lg:py-24"
+        >
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f59e0b]">
               Ready when you are
