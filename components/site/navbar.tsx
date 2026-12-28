@@ -126,7 +126,7 @@ export function Navbar() {
           <EcoCycleLogo size="md" />
         </Link>
 
-        <div className="hidden items-center gap-1 rounded-full border border-[var(--border)]/70 bg-[var(--background)]/75 p-1 md:flex">
+        <div className="hidden items-center gap-1 rounded-full border border-[var(--border)]/70 bg-[var(--background)]/75 p-1 lg:flex">
           {PUBLIC_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -134,7 +134,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "relative rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+                  "relative whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
                   active
                     ? "text-[var(--primary)]"
                     : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
@@ -157,7 +157,7 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <ThemeToggle />
           {isPending ? (
             <div className="h-9 w-28 animate-pulse rounded-xl bg-[var(--muted)]" />
@@ -165,7 +165,7 @@ export function Navbar() {
             <>
               <Link
                 href={dashboardHref}
-                className="inline-flex h-10 items-center rounded-xl px-3.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
               >
                 Dashboard
               </Link>
@@ -189,7 +189,7 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -216,7 +216,7 @@ export function Navbar() {
           animate={{ opacity: 1, height: "auto" }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
           transition={{ duration: prefersReduced ? 0 : 0.22, ease: "easeOut" }}
-          className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] px-5 md:hidden"
+          className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface)] px-5 lg:hidden"
         >
           <div className="py-4">
           <div className="flex flex-col gap-1">
