@@ -118,12 +118,20 @@ export function Navbar() {
                       )}
                     </div>
                     <Link
-                      href={role === "CUSTOMER" ? "/dashboard/profile" : dashboardHref}
+                      href={
+                        role === "CUSTOMER"
+                          ? "/dashboard/profile"
+                          : role === "OPERATOR"
+                            ? "/operator/profile"
+                            : dashboardHref
+                      }
                       onClick={() => setMenuOpen(false)}
                       className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--muted)]"
                     >
                       <User className="h-4 w-4" aria-hidden="true" />
-                      {role === "CUSTOMER" ? "Profile" : "Profile & Dashboard"}
+                      {role === "CUSTOMER" || role === "OPERATOR"
+                        ? "Profile"
+                        : "Profile & Dashboard"}
                     </Link>
                     <button
                       type="button"
@@ -208,6 +216,21 @@ export function Navbar() {
                     Dashboard
                   </Button>
                 </Link>
+                {(role === "CUSTOMER" || role === "OPERATOR") && (
+                  <Link
+                    href={
+                      role === "CUSTOMER"
+                        ? "/dashboard/profile"
+                        : "/operator/profile"
+                    }
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Button variant="ghost" className="w-full justify-start">
+                      <User className="h-4 w-4" aria-hidden="true" />
+                      Profile
+                    </Button>
+                  </Link>
+                )}
                 <Button
                   variant="ghost"
                   className="w-full justify-start text-[var(--danger)] hover:bg-[var(--danger-surface)]"
