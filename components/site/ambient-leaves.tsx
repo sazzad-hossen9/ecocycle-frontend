@@ -69,7 +69,7 @@ export function AmbientLeaves({ className = "" }: { className?: string }) {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle);
         ctx.globalAlpha = p.opacity;
-        ctx.fillStyle = "#2b7e5d";
+        ctx.fillStyle = "#0c6b47";
         ctx.beginPath();
         ctx.ellipse(0, 0, p.size, p.size * 0.46, 0, 0, Math.PI * 2);
         ctx.fill();

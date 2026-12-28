@@ -29,12 +29,12 @@ const ROLES = [
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-5xl px-5 py-16 sm:px-6 lg:py-20">
-      <header className="max-w-3xl space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight text-[var(--foreground)] sm:text-4xl">
+    <main className="mx-auto max-w-5xl px-5 py-20 sm:px-6 lg:py-24">
+      <header className="max-w-3xl space-y-5">
+        <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--foreground)] sm:text-5xl">
           About EcoCycle
         </h1>
-        <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+        <p className="text-lg leading-relaxed text-[var(--muted-foreground)]">
           EcoCycle is a smart waste collection and recycling platform built to
           make doorstep pickups straightforward, keep weighing and pricing
           transparent, and give households and businesses clear visibility into
@@ -42,8 +42,8 @@ export default function AboutPage() {
         </p>
       </header>
 
-      <section className="mt-14 space-y-6">
-        <h2 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+      <section className="mt-16 space-y-7">
+        <h2 className="text-3xl font-bold tracking-tight text-[var(--foreground)]">
           Three coordinated roles
         </h2>
         <div className="grid gap-6 md:grid-cols-3">

@@ -25,7 +25,7 @@ export function AwarenessCanvas() {
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = "rgba(15, 92, 65, 0.09)";
+      ctx.strokeStyle = "rgba(12, 107, 71, 0.11)";
       ctx.lineWidth = 1.25;
 
       const rows = 9;

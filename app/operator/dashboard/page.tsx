@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { operatorApi, type OperatorOverview } from "@/lib/api/operator";
 
-const PIE_COLORS = ["#0f5c41", "#2c8a68", "#5ea98b", "#8bc7ae", "#b7ddd0"];
+const PIE_COLORS = ["#0c6b47", "#1f8a5e", "#5aa886", "#9ac9b4", "#0d1f17"];
 
 export default function OperatorDashboardPage() {
   const [overview, setOverview] = useState<OperatorOverview | null>(null);

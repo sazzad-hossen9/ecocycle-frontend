@@ -4,48 +4,64 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-5 py-16 sm:px-6 lg:py-20">
-      <header className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-[var(--foreground)]">
+    <main className="mx-auto max-w-3xl space-y-10 px-5 py-20 sm:px-6 lg:py-24">
+      <header className="space-y-3 border-b border-[var(--border)] pb-8">
+        <h1 className="text-4xl font-extrabold tracking-tight text-[var(--foreground)] sm:text-5xl">
           Terms and Conditions
         </h1>
-        <p className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 px-4 py-3 text-sm text-[var(--muted-foreground)]">
-          Template draft — finalize with official EcoCycle operator terms,
-          cancellation rules, and jurisdiction details before public launch.
+        <p className="text-base text-[var(--muted-foreground)]">
+          Effective December 2026 &mdash; Rules governing collection requests,
+          weighing, online payments, and platform accounts.
         </p>
       </header>
 
-      <section className="space-y-3 text-sm leading-relaxed text-[var(--muted-foreground)]">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">
-          Collection requests and pricing
+      <section className="space-y-3 text-base leading-relaxed text-[var(--muted-foreground)]">
+        <h2 className="text-2xl font-bold text-[var(--foreground)]">
+          Accounts and role permissions
         </h2>
         <p>
-          Estimated waste weights entered during request submission are used for
-          initial planning only. Final collection fees are calculated on the
-          backend from actual collected weight recorded by the assigned Operator
-          and the unit price per kilogram saved when the request was created.
+          Public registration creates Customer accounts only. Operator accounts
+          are provisioned exclusively by Administrators. Account holders may not
+          impersonate another user, access unauthorized dashboards, or attempt
+          to alter role assignments or pricing snapshots.
         </p>
       </section>
 
-      <section className="space-y-3 text-sm leading-relaxed text-[var(--muted-foreground)]">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">
-          Cancellations and payments
+      <section className="space-y-3 text-base leading-relaxed text-[var(--muted-foreground)]">
+        <h2 className="text-2xl font-bold text-[var(--foreground)]">
+          Collection requests and actual-weight pricing
         </h2>
         <p>
-          Customers may cancel requests while their status is REQUESTED,
-          APPROVED, or SCHEDULED. Payments are marked PAID only after
-          server-side verification with SSLCommerz.
+          Estimated weights entered during booking are for van planning and
+          preview estimates only. Final collection fees are calculated
+          automatically on the backend using the actual collected weight logged
+          by your assigned Operator and the unit price saved when your request
+          was submitted.
         </p>
       </section>
 
-      <section className="space-y-3 text-sm leading-relaxed text-[var(--muted-foreground)]">
-        <h2 className="text-lg font-semibold text-[var(--foreground)]">
-          AI Assistant guidance
+      <section className="space-y-3 text-base leading-relaxed text-[var(--muted-foreground)]">
+        <h2 className="text-2xl font-bold text-[var(--foreground)]">
+          Cancellations and payment verification
         </h2>
         <p>
-          The EcoCycle Assistant offers general waste sorting and recycling
-          guidance only and does not replace official operational notices,
-          pickup schedules, or payment receipts shown inside your dashboard.
+          Customers may cancel pickup requests while their status is REQUESTED,
+          APPROVED, or SCHEDULED. Once waste collection begins, cancellations
+          require Admin review. Online transactions run through SSLCommerz and
+          are recorded as PAID only after idempotent server-side gateway
+          verification.
+        </p>
+      </section>
+
+      <section className="space-y-3 text-base leading-relaxed text-[var(--muted-foreground)]">
+        <h2 className="text-2xl font-bold text-[var(--foreground)]">
+          Sorting records and AI guidance
+        </h2>
+        <p>
+          Recycling records reconcile recyclable and non-recyclable quantities
+          to match the exact collected weight per category. Guidance provided by
+          the EcoCycle Assistant is general educational advice and does not
+          override operational pickup schedules or verified payment receipts.
         </p>
       </section>
     </main>

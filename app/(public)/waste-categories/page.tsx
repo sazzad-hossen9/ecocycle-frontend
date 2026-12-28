@@ -80,13 +80,13 @@ function WasteCategoriesContent() {
   }, [categories, query]);
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
+    <main className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
       <header className="flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-2xl space-y-3">
-          <h1 className="text-3xl font-semibold tracking-tight text-[var(--foreground)] sm:text-4xl">
+        <div className="max-w-2xl space-y-4">
+          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--foreground)] sm:text-5xl">
             Waste categories
           </h1>
-          <p className="text-base leading-relaxed text-[var(--muted-foreground)]">
+          <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
             Active categories fetched live from MongoDB. Inspect accepted items
             and pricing per kilogram before submitting a pickup request.
           </p>

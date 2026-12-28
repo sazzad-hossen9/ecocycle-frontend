@@ -5,7 +5,7 @@ import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-plus-jakarta",
   display: "swap",
 });
@@ -13,7 +13,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "EcoCycle — Smart Waste Collection & Recycling",
   description:
-    "Request doorstep waste pickup, track sorting and recycling, and manage circular waste operations.",
+    "Schedule doorstep waste pickup across Dhaka, pay from verified actual weight, and track transparent sorting and recycling outcomes.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

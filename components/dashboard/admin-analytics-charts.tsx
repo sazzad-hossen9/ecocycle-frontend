@@ -19,7 +19,7 @@ import { getRequestStatusLabel } from "@/components/shared/status-badges";
 import { Card } from "@/components/ui/card";
 import type { AdminAnalyticsOverview } from "@/lib/api/analytics";
 
-const SPLIT_COLORS = ["#0f5c41", "#94a3b8"];
+const SPLIT_COLORS = ["#0c6b47", "#c5d6cc"];
 
 export function AdminAnalyticsCharts({
   overview,
@@ -118,7 +118,7 @@ export function AdminAnalyticsCharts({
                     yAxisId="left"
                     dataKey="requests"
                     name="Requests"
-                    fill="#0f5c41"
+                    fill="#0c6b47"
                     radius={[6, 6, 0, 0]}
                   />
                   <Line
@@ -126,9 +126,9 @@ export function AdminAnalyticsCharts({
                     type="monotone"
                     dataKey="weightKg"
                     name="Collected (kg)"
-                    stroke="#2c8a68"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
+                    stroke="#0d1f17"
+                    strokeWidth={2.5}
+                    dot={{ r: 3.5 }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -163,7 +163,7 @@ export function AdminAnalyticsCharts({
                   <Bar
                     dataKey="revenueBdt"
                     name="Revenue (BDT)"
-                    fill="#166534"
+                    fill="#0c6b47"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -205,7 +205,7 @@ export function AdminAnalyticsCharts({
                   />
                   <Bar
                     dataKey="weightKg"
-                    fill="#2c8a68"
+                    fill="#0c6b47"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -286,7 +286,7 @@ export function AdminAnalyticsCharts({
                   <Tooltip />
                   <Bar
                     dataKey="count"
-                    fill="#0f5c41"
+                    fill="#0c6b47"
                     radius={[0, 6, 6, 0]}
                   />
                 </BarChart>

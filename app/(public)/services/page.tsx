@@ -57,15 +57,15 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-[var(--foreground)] sm:text-4xl">
+    <main className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+      <header className="max-w-2xl space-y-4">
+        <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--foreground)] sm:text-5xl">
           Our collection services
         </h1>
-        <p className="text-base leading-relaxed text-[var(--muted-foreground)]">
-          Every available pickup service is powered directly by active waste
-          categories configured by the Admin. Request one or multiple categories
-          in a single scheduled visit.
+        <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+          Every pickup service is powered directly by active waste categories
+          configured by the Admin. Request one or multiple categories in a
+          single scheduled visit.
         </p>
       </header>
 
